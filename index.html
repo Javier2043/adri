@@ -620,7 +620,7 @@ q('#secret-form').addEventListener('submit',e=>{e.preventDefault();const answer=
 })();</script><aside id="background-music-controls" aria-label="Música de fondo"><button id="background-music-toggle" type="button" aria-pressed="true">♫ Fondo: activado</button><select id="background-music-select" aria-label="Elegir música de fondo"><option value="1" selected>Fondo 1</option><option value="4">Fondo 2</option><option value="2">Fondo 3</option><option value="3">Fondo 4</option><option value="0">Fondo 5</option></select><span id="background-music-status" role="status"></span></aside><script>(()=>{
 const files=['fondo-1.webm','fondo-2.mp3','fondo-3.m4a','fondo-4.webm','fondo5-6.m4a','fondo5-6.m4a'];
 const songs={'66IRBm1bKJY':'se-de-ti.m4a','RDul2PPB2LE':'especial-bb.mp3','gavOTxXGUJw':'contigo.m4a','jqDEKHwpOJ0':'que-bonito-es-querer.mp3','XH9jnG1Ylwc':'el-principio-de-algo.m4a'};
-const bgOrder=[1,4,2,3,0], bgStarts=[3,25,3,4,15,565], bgEnds=[Infinity,Infinity,Infinity,Infinity,55,725];
+const bgOrder=[1,4,2,3,0], bgStarts=[3,25,3,4,16,565], bgEnds=[Infinity,Infinity,Infinity,Infinity,55,725];
 const bg=new Audio();bg.preload='metadata';bg.volume=0;
 let bgIndex=bgOrder[0],bgEnding=false;
 function loadBackground(i){bgIndex=i;bgEnding=false;const start=bgStarts[i];bg.src=files[i]+'#t='+start;bg.load();}
