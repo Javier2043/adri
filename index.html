@@ -710,14 +710,14 @@ pdf.close?.();q('#read-letter').addEventListener('click',()=>{pdf.showModal();q(
 let riddleStage=1;
 q('#secret-form').addEventListener('submit',e=>{e.preventDefault();const input=q('#secret-answer'),feedback=q('#secret-feedback');const answer=input.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');if(riddleStage===1){if(answer!=='refugio'){feedback.textContent='Pista: lee las iniciales de las siete líneas.';return;}riddleStage=2;q('#riddle-first').hidden=true;q('#riddle-second').hidden=false;q('#riddle-stage').textContent='LLAVE 2 DE 2';q('#riddle-answer-label').textContent='¿Qué palabra has encontrado en la carta?';q('#riddle-submit').textContent='Abrir el sobre';input.value='';feedback.textContent='Primera llave encontrada.';input.focus();return;}if(answer!=='abrazo'){feedback.textContent='Revisa las seis palabras y recuerda la excepción de la quinta pista.';return;}riddleUnlocked=true;q('#entry-riddle').close();riddleStage=1;q('#riddle-first').hidden=false;q('#riddle-second').hidden=true;q('#riddle-stage').textContent='LLAVE 1 DE 2';q('#riddle-answer-label').textContent='¿Qué palabra esconden?';q('#riddle-submit').textContent='Comprobar primera llave';input.value='';feedback.textContent='';q('#discover').click();});q('#riddle-cancel').addEventListener('click',()=>q('#entry-riddle').close());
 
-})();</script><aside id="background-music-controls" aria-label="Música de fondo"><button id="background-music-toggle" type="button" aria-pressed="true">♫ Fondo: activado</button><select id="background-music-select" aria-label="Elegir música de fondo"><option value="1" selected>Fondo 1</option><option value="4">Fondo 2</option><option value="2">Fondo 3</option><option value="3">Fondo 4</option><option value="0">Fondo 5</option><option value="6">Fondo 6</option></select><span id="background-music-status" role="status"></span></aside><script>(()=>{
+})();</script><aside id="background-music-controls" aria-label="Música de fondo"><button id="background-music-toggle" type="button" aria-pressed="true">♫ Fondo: activado</button><select id="background-music-select" aria-label="Elegir música de fondo"><option value="1">Fondo 1</option><option value="4" selected>Fondo 2</option><option value="2">Fondo 3</option><option value="3">Fondo 4</option><option value="0">Fondo 5</option><option value="6">Fondo 6</option></select><span id="background-music-status" role="status"></span></aside><script>(()=>{
 const files=['fondo-1.webm','fondo-2.mp3','fondo-3.m4a','fondo-4.webm','fondo5-6.m4a','fondo5-6.m4a','fondo-6.mp3'];
 const songs={'66IRBm1bKJY':'se-de-ti.m4a','RDul2PPB2LE':'especial-bb.mp3','gavOTxXGUJw':'contigo.m4a','jqDEKHwpOJ0':'que-bonito-es-querer.mp3','XH9jnG1Ylwc':'el-principio-de-algo.m4a'};
 const bgOrder=[1,4,2,3,0,6], bgStarts=[3,25,3,4,16,565,0], bgEnds=[Infinity,Infinity,Infinity,Infinity,55,725,Infinity];
 const bg=new Audio();bg.preload='metadata';bg.volume=0;
-let bgIndex=bgOrder[0],bgEnding=false;
+let bgIndex=4,bgEnding=false;
 function loadBackground(i){bgIndex=i;bgEnding=false;const start=bgStarts[i];bg.src=files[i]+'#t='+start;bg.load();}
-loadBackground(bgOrder[0]);
+loadBackground(bgIndex);
 const toggle=document.getElementById('background-music-toggle'),select=document.getElementById('background-music-select'),status=document.getElementById('background-music-status');
 let enabled=true,active=null,blocked=false,bgRequest=0,ytOpen=false;
 let cgOpen=false;function occupied(){return ytOpen || cgOpen || !!(active && active.wantsPlay);}
