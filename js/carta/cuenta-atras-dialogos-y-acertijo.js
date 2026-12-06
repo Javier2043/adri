@@ -4,7 +4,42 @@ function tick(){const now=Date.now(), left=birthdayStart-now;if(countdown.hidden
 tick();setInterval(tick,1000);
 const art=q('#art-dialog'),pdf=q('#pdf-dialog');document.querySelectorAll('.art-zoom').forEach(b=>b.addEventListener('click',()=>{let img=b.closest('.track').querySelector('img');q('#large-art').src=img.src;q('#large-art').alt=img.alt;art.showModal();}));[art,pdf].forEach(d=>{d.querySelector('.dialog-close').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close();});});
 pdf.close?.();q('#read-letter').addEventListener('click',()=>{pdf.showModal();q('#letter-pages').scrollTop=0;});q('#pdf-download').addEventListener('click',()=>q('#download-letter').click());
-let riddleStage=1;
-q('#secret-form').addEventListener('submit',e=>{e.preventDefault();const input=q('#secret-answer'),feedback=q('#secret-feedback');const answer=input.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');if(riddleStage===1){if(answer!=='refugio'){feedback.textContent='Pista: lee las iniciales de las siete líneas.';return;}riddleStage=2;q('#riddle-first').hidden=true;q('#riddle-second').hidden=false;q('#riddle-stage').textContent='LLAVE 2 DE 2';q('#riddle-answer-label').textContent='¿Qué palabra has encontrado en la carta?';q('#riddle-submit').textContent='Abrir el sobre';input.value='';feedback.textContent='Primera llave encontrada.';input.focus();return;}if(answer!=='abrazo'){feedback.textContent='Revisa las seis palabras y recuerda la excepción de la quinta pista.';return;}riddleUnlocked=true;q('#entry-riddle').close();riddleStage=1;q('#riddle-first').hidden=false;q('#riddle-second').hidden=true;q('#riddle-stage').textContent='LLAVE 1 DE 2';q('#riddle-answer-label').textContent='¿Qué palabra esconden?';q('#riddle-submit').textContent='Comprobar primera llave';input.value='';feedback.textContent='';q('#discover').click();});q('#riddle-cancel').addEventListener('click',()=>q('#entry-riddle').close());
+let riddleStage = 1;
+let attempts = 0;
+const secretAnswer = q('#secret-answer');
+const secretFeedback = q('#secret-feedback');
+
+function showRiddleStage(stage) {
+  riddleStage = stage;
+  attempts = 0;
+  const second = stage === 2;
+  q('#riddle-first').hidden = second;
+  q('#riddle-second').hidden = !second;
+  q('#riddle-letter-preview').open = false;
+  q('#riddle-stage').textContent = second ? 'LLAVE 2 DE 2' : 'LLAVE 1 DE 2';
+  q('#riddle-answer-label').textContent = second ? '¿Qué palabra has encontrado en la carta?' : '¿Qué palabra esconden?';
+  q('#riddle-submit').textContent = second ? 'Abrir el sobre' : 'Comprobar primera llave';
+  secretAnswer.value = '';
+  secretFeedback.textContent = second ? 'Primera llave encontrada.' : '';
+}
+
+q('#secret-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const result = window.adriPistasAcceso.comprobar(secretAnswer.value, riddleStage, ++attempts);
+  if (!result.correcta) {
+    secretFeedback.textContent = result.pista;
+    return;
+  }
+  if (riddleStage === 1) {
+    showRiddleStage(2);
+    secretAnswer.focus();
+    return;
+  }
+  riddleUnlocked = true;
+  q('#entry-riddle').close();
+  showRiddleStage(1);
+  q('#discover').click();
+});
+q('#riddle-cancel').addEventListener('click', () => q('#entry-riddle').close());
 
 })();

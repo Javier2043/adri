@@ -207,6 +207,27 @@ body.song-folding{overflow-anchor:none;}
 
 /* final-polish */
 #entry-riddle::backdrop{background:#39262a77;backdrop-filter:blur(8px)}.riddle-clues{text-align:left;display:grid;gap:6px;padding:14px;border:1px solid #d6b9b1;border-radius:12px;background:#fffaf177;font:italic 15px/1.5 Georgia,serif}.riddle-clues div::first-letter{font-weight:600;color:var(--wine)}#entry-riddle #secret-form{display:grid;gap:8px;margin-top:16px}
+
+#riddle-letter-preview {
+  text-align: left;
+  margin: 0 0 12px;
+}
+
+#riddle-letter-preview > summary {
+  padding: 6px 0;
+  color: var(--wine);
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+#riddle-letter-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+}
 .track .record{width:94px;height:94px}.track details>summary .tracktop,.track details[open]>summary .tracktop{min-height:94px}.vinyl-deck{border-radius:14px;box-shadow:0 3px 8px #39262a19}.track .song-fold-content{contain:layout paint}.song-folding .track{transition:none!important}
 #cover.single-opening .envelope::before{animation-duration:2s!important;animation-delay:.75s!important}#cover.single-opening .envelope-letter{animation-duration:1.75s!important;animation-delay:2.7s!important}#cover.single-opening .envelope-front{transform:translateZ(0)!important;will-change:opacity;z-index:3!important;backface-visibility:visible!important}#cover.single-opening .envelope{transition:none!important;transform-style:flat!important}#cover.single-opening .envelope-letter{will-change:transform,opacity}
 .artisan-stars{position:fixed;inset:0;transform:translateZ(0);contain:strict}.artisan-star{will-change:transform,opacity}.perf-scrolling .artisan-star,.song-folding .artisan-star{animation-play-state:running!important}
