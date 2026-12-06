@@ -7,6 +7,7 @@ function animarSobre(cover, panel) {
   const effects = [];
   const labels = [];
   const animations = [];
+  let releasePaper;
 
   function dispatch(type) {
     document.dispatchEvent(new Event(type));
@@ -79,12 +80,15 @@ function animarSobre(cover, panel) {
   const waxDelay = parseFloat(timing.getPropertyValue('--envelope-wax-at'));
   const paperDelay = parseFloat(timing.getPropertyValue('--envelope-paper-at'));
   effects.push(setTimeout(() => dispatch('adri-wax-open'), waxDelay));
-  effects.push(setTimeout(() => dispatch('adri-envelope-paper'), paperDelay));
 
   (async () => {
     try {
       const extraction = paper.getAnimations().find(animation => animation.animationName === 'envelope-extract');
       if (!extraction) return;
+      effects.push(setTimeout(() => {
+        dispatch('adri-envelope-paper');
+        releasePaper = flexionarPapel(paper, extraction);
+      }, paperDelay));
       await extraction.finished;
       if (reduced.matches) return;
 
@@ -111,6 +115,7 @@ function animarSobre(cover, panel) {
       ]);
     } finally {
       effects.forEach(timer => clearTimeout(timer));
+      releasePaper?.();
       labels.forEach(label => label.remove());
       animations.forEach(animation => animation.cancel());
       reveal();

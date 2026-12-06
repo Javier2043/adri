@@ -1,14 +1,15 @@
 #cover {
   --envelope-wax-at: 375ms;
   --envelope-paper-at: 1120ms;
-  --envelope-stock: var(--artisan-grain), linear-gradient(146deg,#fff7e8,#ecdbc1 57%,#d1ad83);
-  --envelope-flap-stock: var(--artisan-grain), linear-gradient(165deg,#f8ead2,#ebd1b3 68%,#d0ac83);
+  --envelope-stock-map: url("../assets/imagenes/texturas/sobre-algodon.webp");
+  --envelope-sheet-map: url("../assets/imagenes/texturas/hoja-algodon.webp");
+  --envelope-stock: linear-gradient(146deg,#fffcf481,#a3764952), var(--envelope-stock-map) center/cover;
+  --envelope-flap-stock: linear-gradient(166deg,#fffcf478,#8d5c3940), var(--envelope-stock-map) center/cover;
 }
 
 #cover .envelope {
   border-color: #b69068;
   background: var(--envelope-stock);
-  background-blend-mode: multiply, normal;
   box-shadow: 0 19px 31px #61402e26, 0 4px 7px #63432d2b, inset 0 1px 0 #fff8;
 }
 
@@ -16,21 +17,19 @@
   background:
     linear-gradient(36deg,transparent 48%,#94714f40 50%,#fff5df77 51%,transparent 53%) left/50% 100% no-repeat,
     linear-gradient(-36deg,transparent 48%,#94714f40 50%,#fff5df77 51%,transparent 53%) right/50% 100% no-repeat,
-    linear-gradient(0deg,#85583220,transparent 21%),
-    var(--artisan-grain),
-    linear-gradient(148deg,#fff7e8,#ecd8bc 74%,#e0c49f);
-  background-blend-mode: normal, normal, normal, multiply, normal;
+    linear-gradient(148deg,#fffbef78,transparent 65%,#94633943),
+    var(--envelope-stock-map) center/cover;
   box-shadow: inset 0 -1px 0 #946b443d, inset 1px 0 #fff2d6, inset -1px 0 #a2785333;
 }
 
 #cover .envelope::before,
 #cover .envelope-flap::before {
   background: var(--envelope-flap-stock);
-  background-blend-mode: multiply, normal;
 }
 
 #cover .envelope-flap,
-#cover .envelope-mouth {
+#cover .envelope-mouth,
+#cover .wax-fracture {
   display: none;
 }
 
@@ -55,6 +54,20 @@
 
 #cover.physical-opening .envelope::after {
   animation: envelope-seal-break var(--envelope-wax-at) linear both;
+}
+
+#cover.physical-opening .wax-fracture {
+  display: block;
+  position: absolute;
+  top: var(--wax-top);
+  left: calc(50% - 21px);
+  width: 42px;
+  height: 42px;
+  z-index: 7;
+  pointer-events: none;
+  background: linear-gradient(100deg,#300a17 42%,#c88a7c 63%,#481020);
+  clip-path: polygon(51% 4%,54% 5%,48% 26%,56% 43%,45% 65%,54% 93%,51% 96%,42% 65%,53% 43%,45% 26%);
+  animation: envelope-crack var(--envelope-wax-at) ease-in both;
 }
 
 #cover.physical-opening .wax-piece {
@@ -93,8 +106,9 @@
 
 #cover .envelope-flap::after {
   transform: rotateY(180deg);
-  background: var(--artisan-grain), linear-gradient(180deg,#ae8962 0%,#f3e5cd 9%,#e7cda9 62%,#d9b78e);
-  background-blend-mode: multiply, normal;
+  background:
+    linear-gradient(180deg,#8b5a356a 0%,#fff5dc64 9%,transparent 62%,#84522d22),
+    var(--envelope-stock-map) center/cover;
 }
 
 #cover.physical-opening .envelope-mouth {
@@ -115,10 +129,8 @@
   border: 1px solid #c7a984;
   border-radius: 2px 3px 4px 2px;
   background:
-    linear-gradient(102deg,#5235220d,transparent 12%,#fffdf84d 50%,transparent 81%,#9c724325),
-    var(--artisan-grain),
-    linear-gradient(152deg,#fffcf4,#f6ead6 72%,#ead6b9);
-  background-blend-mode: normal, multiply, normal;
+    linear-gradient(152deg,#fffaf082,#fff9ee22 52%,#a783512b),
+    var(--envelope-sheet-map) center/cover;
   box-shadow: inset 0 1px 0 #fff, inset 1px 0 #fff7, inset -1px -1px #b68b5a28,
     0 1px 0 #c6a37b, 1px 2px 0 #77533436, 0 6px 12px #52352638;
   font: italic 600 clamp(19px,5vw,25px)/1.08 var(--type-display,Georgia,serif);
@@ -133,6 +145,29 @@
   pointer-events: none;
   background: linear-gradient(109deg,transparent 45%,#76523218 59%,#fff9e943 64%,transparent 80%);
   animation: envelope-paper-bend 1.68s var(--envelope-paper-at) ease-out both;
+}
+
+#cover.physical-opening .envelope-letter.envelope-flexing {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#cover.physical-opening .envelope-flexing :is(.envelope-name, small) {
+  visibility: hidden;
+}
+
+#cover.physical-opening .envelope-letter.envelope-flexing::after {
+  display: none;
+}
+
+.envelope-flex-surface {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px #52352638);
 }
 
 #cover .envelope-letter small {
@@ -173,6 +208,12 @@
 @keyframes envelope-seal-break {
   0% { opacity: 1; transform: none; }
   85% { opacity: 1; transform: scale(.93); }
+  100% { opacity: 0; transform: scale(.93); }
+}
+
+@keyframes envelope-crack {
+  0%, 57% { opacity: 0; transform: scale(.96); }
+  89% { opacity: .85; transform: scale(.93); }
   100% { opacity: 0; transform: scale(.93); }
 }
 
