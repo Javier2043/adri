@@ -113,3 +113,50 @@
 #background-music-controls select{max-width:84px;padding-right:4px}
 #background-music-status{font-size:9px;line-height:1.2;padding:0 5px 2px}
 @media(max-width:480px){#background-music-controls{padding:4px;gap:3px}#background-music-controls button,#background-music-controls select{padding:4px 7px;min-height:30px}}
+
+.track .artist {
+  color: #60434b;
+}
+
+.track .chev {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #aa7281;
+  border-radius: 50%;
+  background: #fffaf1;
+  color: #73253e;
+  font-size: 0;
+}
+
+.track .chev::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.track li.fragment-playing {
+  background: #faecd5;
+  border-color: #b98c67;
+  box-shadow: inset 3px 0 #af765d;
+}
+
+.track li.fragment-playing .song-play.btn {
+  color: #6e243a;
+  font-weight: 700;
+}
+
+.track li.fragment-playing .song-play::before {
+  mask: none;
+  clip-path: polygon(18% 0, 100% 50%, 18% 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track .chev {
+    transition: none;
+  }
+}

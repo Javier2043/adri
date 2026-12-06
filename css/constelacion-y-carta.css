@@ -94,12 +94,133 @@ body{background:#f4e9dc;color:var(--ink)}
 #pdf-dialog .letter-nav-status{font-size:clamp(17px,4.6vw,23px)}#pdf-dialog .letter-nav-hint{font-size:11px}
 @media(max-width:480px){#letter-pages.flip-ready{padding:12px 15px 17px}#pdf-dialog[open]{width:96vw;height:94dvh}#pdf-dialog .letter-nav .btn{min-height:40px}}
 
+#pdf-dialog .letter-nav .btn {
+  min-height: 44px;
+  border-color: #a76d7f;
+  color: #75253e;
+  background: #fffaf1;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+#pdf-dialog .letter-nav .btn:not(:disabled):hover {
+  background: #f3e1dd;
+}
+
+#pdf-dialog #letter-pages:has(.cover-closed) + .letter-nav .btn:last-child:not(:disabled) {
+  background: #7d2943;
+  border-color: #7d2943;
+  color: #fffaf1;
+}
+
+#pdf-dialog #letter-pages:has(.cover-closed) + .letter-nav .btn:last-child:not(:disabled):hover {
+  background: #682138;
+}
+
+@media (max-width: 600px) {
+  #pdf-dialog[open] {
+    width: calc(100vw - 12px);
+    max-width: calc(100vw - 12px);
+    padding-inline: 6px;
+  }
+
+  #letter-pages.flip-ready {
+    padding: 10px 13px 15px;
+  }
+
+  #pdf-dialog .letter-nav {
+    padding-inline: 3px;
+  }
+}
+
+@media (max-width: 350px) {
+  #pdf-dialog .letter-nav {
+    gap: 4px;
+  }
+
+  #pdf-dialog .letter-nav .btn {
+    padding-inline: 8px;
+  }
+
+  #pdf-dialog .letter-nav-status {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
+
 /* Libro y final cinematográfico: integración de la demo */
 #letter-pages .book-stage{isolation:isolate;box-shadow:-5px 1px 0 #572032,2px 3px 0 #f7e9cc,4px 5px 0 #b8a484,6px 7px 0 #efe2c7,8px 9px 0 #ad9474,10px 11px 0 #ead9bd,13px 13px 0 #552031,17px 22px 30px #21091680;}
 #letter-pages .book-stage::before{content:'';position:absolute;inset:-6px -9px -12px -8px;z-index:-1;background:repeating-linear-gradient(0deg,#dac7a9 0 1px,#fff0d4 1px 3px);border:4px solid #682538;border-radius:4px 8px 8px 4px;box-shadow:0 6px 16px #250a1755;}
 #letter-pages .book-stage.cover-closed::after{background:linear-gradient(90deg,#2c0c2244,transparent 9%,transparent 93%,#f2cd9618);}
 #letter-pages .book-ribbon{position:absolute;z-index:2;right:13%;top:-5px;width:clamp(10px,3vw,18px);height:45px;background:linear-gradient(90deg,#571528,#aa4359,#651b31);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);pointer-events:none;filter:drop-shadow(1px 2px 2px #35101c55)}
 #letter-pages .cover-closed .book-ribbon{visibility:hidden}#letter-pages .book-curl{filter:drop-shadow(5px 3px 6px #311b1640)}
+
+#constellation .cg-star[aria-pressed="false"] {
+  border-style: dashed;
+  background: #30243c;
+  color: #d3b798;
+}
+
+#constellation .cg-star[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid #392637;
+  border-radius: 50%;
+  background: #f5d399;
+  color: #512334;
+  font: 700 10px/1 system-ui, sans-serif;
+}
+
+#constellation .cg-star.current[aria-pressed="false"] {
+  border-style: solid;
+  border-color: #ffe0a6;
+  background: #604052;
+  color: #fff1d2;
+}
+
+#constellation .cg-star.current {
+  z-index: 1;
+  outline: 2px solid #e8c384;
+  outline-offset: 3px;
+}
+
+#constellation .cg-star:focus-visible {
+  outline: 2px solid #fff1df;
+  outline-offset: 5px;
+}
+
+#constellation #cg-step {
+  display: block;
+  color: #f2ce92;
+  letter-spacing: .12em;
+}
+
+#constellation .cg-letters .cg-letter-reveal {
+  border-color: #dbb573;
+  background: #79405a;
+  color: #ffebc5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #constellation .cg-letter-reveal {
+    animation: cg-letter-flash 620ms ease-out;
+  }
+}
+
+@keyframes cg-letter-flash {
+  0% { transform: scale(.9); }
+  35% {
+    transform: scale(1.09);
+    box-shadow: 0 0 17px 3px #ffd6a8a6;
+  }
+  100% { transform: scale(1); }
+}
 #constellation.party-mode{background:radial-gradient(ellipse at 30% 20%,#2d355b,#171427 56%,#100f20 88%)}
 #constellation #cg-party{min-height:min(72svh,620px);background:radial-gradient(ellipse at 50% 74%,#60243c55,transparent 65%),radial-gradient(ellipse at 20% 20%,#2d355b77,transparent 65%),#100f20;border-color:#c49d67;box-shadow:inset 0 0 45px #0a091a80;text-shadow:0 2px 12px #100f20;gap:16px;}
 #cg-party .cinema-stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#cg-party .party-ring,#cg-party .party-star,#cg-party .party-confetti{display:none}

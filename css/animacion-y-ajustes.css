@@ -48,6 +48,96 @@ body.fusion-mini-open{padding-bottom:calc(var(--song-bar-height,110px) + var(--b
 #fusion-mini .fusion-transport [data-action="close"]{border:1px solid #b8899480;border-radius:50%;color:var(--wine);background:#fffaf180;order:5;flex-shrink:0}
 @media(prefers-reduced-motion:reduce){body #background-music-controls{transition:none}}
 
+/* La fecha acompaña la cuenta atrás y el sello conserva su proporción. */
+#cover .envelope {
+  --wax-top: 34px;
+  width: 184px;
+  height: 120px;
+  margin-bottom: 30px;
+}
+
+#cover .envelope::after,
+#cover .envelope .wax-piece {
+  top: var(--wax-top);
+}
+
+#cover .cover-name {
+  margin-bottom: 16px;
+}
+
+#cover .cover-date {
+  margin: 0 auto 7px;
+}
+
+@media (max-width: 480px) {
+  #cover .envelope {
+    --wax-top: 30px;
+    width: 168px;
+    height: 110px;
+    margin-bottom: 24px;
+  }
+}
+
+/* El control compacto comparte el anclaje y la medición del reproductor. */
+#background-music-disclosure {
+  display: none;
+}
+
+#background-music-options {
+  display: contents;
+}
+
+@media (max-width: 600px) {
+  body:not(.fusion-mini-open) {
+    padding-bottom: calc(var(--background-bar-height, 46px) + 32px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  body #background-music-controls {
+    padding: 3px;
+    border-radius: 27px;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  #background-music-controls #background-music-disclosure {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--wine);
+    border-color: #77253e;
+    color: #fffaf1;
+    font: 24px/1 Georgia, serif;
+  }
+
+  #background-music-controls #background-music-disclosure[aria-expanded="true"] {
+    background: #fffaf1;
+    border-color: #c69b81;
+    color: var(--wine);
+  }
+
+  #background-music-disclosure[aria-expanded="false"] + #background-music-options {
+    display: none;
+  }
+
+  #background-music-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 4px 2px 0;
+  }
+
+  #background-music-options #background-music-toggle,
+  #background-music-options #background-music-select {
+    min-height: 40px;
+  }
+}
+
 /* fragment-timing-adjustments */
 .track .whole-song-footer{list-style:none;border:0;border-top:1px solid #d6b9b1;border-radius:0;background:transparent;padding:16px 0 0;margin:20px 0 0;box-shadow:none}
 .track .whole-song-footer .music-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
