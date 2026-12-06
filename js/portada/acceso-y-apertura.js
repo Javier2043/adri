@@ -32,7 +32,7 @@ earlyCode.addEventListener('input',()=>{earlyError.hidden=true;});
 earlyDialog.addEventListener('close',()=>{earlyCode.value='';earlyError.hidden=true;});
 document.getElementById('discover').addEventListener('click',function(){
  const cover=document.getElementById('cover');
- if(cover.classList.contains('opening'))return;
+ if(cover.hidden||cover.classList.contains('physical-opening'))return;
  if(Date.now()<birthdayStart && !previewUnlocked){
    if(!earlyDialog.open){earlyCode.value='';earlyError.hidden=true;earlyDialog.showModal();earlyCode.focus();}
    return;
@@ -41,52 +41,5 @@ document.getElementById('discover').addEventListener('click',function(){
  previewUnlocked=false;riddleUnlocked=false;
  document.getElementById('birthday-lock-notice').hidden=true;
  this.setAttribute('aria-expanded','true');this.disabled=true;
- const panel=document.getElementById('revealed'), intro=panel.querySelector('.intro'), letter=cover.querySelector('.envelope-letter');
- const title=intro.querySelector('h1'), subtitle=intro.querySelector('h2');
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- let ghost;
- function reveal() {
-  if (cover.hidden) return;
-  cover.hidden = true;
-  for (const prop of ['position', 'left', 'top', 'width', 'height', 'margin', 'z-index']) {
-   cover.style.removeProperty(prop);
-  }
-  panel.hidden = false;
-  panel.classList.remove('opening-target', 'title-in-flight');
-  title.classList.remove('ink-writing');
-  window.scrollTo(0, 0);
-  title.focus({ preventScroll: true });
-  document.dispatchEvent(new Event('adri-envelope-opened'));
- }
- const envelope=cover.querySelector('.envelope');
- envelope.style.setProperty('--opening-start-transform',getComputedStyle(envelope).transform==='none'?'translateY(0px)':getComputedStyle(envelope).transform);
- cover.classList.add('opening','single-opening');document.dispatchEvent(new Event('adri-wax-open'));
- if(reduced||!Element.prototype.animate){reveal();return;}
- (async()=>{try{
-  await wait(4650);
-  const paper=letter.getBoundingClientRect();
-  // Measure destination in its real layout, without painting an intermediate frame.
-  const coverRect=cover.getBoundingClientRect();
-  // Keep the original cover rendered throughout the flight: display:none restarts CSS animations.
-  Object.assign(cover.style,{position:'fixed',left:coverRect.left+'px',top:coverRect.top+'px',width:coverRect.width+'px',height:coverRect.height+'px',margin:'0',zIndex:'90'});
-  panel.classList.add('opening-target');panel.hidden=false;window.scrollTo(0,0);
-  const rects=[title.getBoundingClientRect(),subtitle.getBoundingClientRect()];
-  const l=Math.min(...rects.map(r=>r.left)),t=rects[0].top,w=Math.max(...rects.map(r=>r.right))-l,h=rects[1].bottom-t;
-  ghost=document.createElement('div');ghost.className='single-title-flight';ghost.setAttribute('aria-hidden','true');
-  Object.assign(ghost.style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px'});
-  [title,subtitle].forEach((node,i)=>{const r=rects[i],c=getComputedStyle(node),line=document.createElement('div');line.textContent=node.textContent;Object.assign(line.style,{position:'absolute',left:r.left-l+'px',top:r.top-t+'px',width:r.width+'px',height:r.height+'px',fontFamily:c.fontFamily,fontSize:c.fontSize,fontWeight:c.fontWeight,fontStyle:c.fontStyle,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,color:c.color,textAlign:c.textAlign,whiteSpace:'nowrap',clipPath:'inset(0 100% 0 0)'});ghost.append(line);});
-  // Destination stays mounted and invisible until the handoff.
-  const scale=Math.min(paper.width*.85/w,paper.height*.52/h),x=paper.left+paper.width/2-l-w*scale/2,y=paper.top+paper.height*.34-t-h*scale/2;
-  const from=`translate(${x}px,${y}px) scale(${scale})`;
-  ghost.style.transform=from;document.body.append(ghost);
-  for(const [i,line] of [...ghost.children].entries()){await line.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(-10% -10% -10% -10%)'}],{duration:i?1000:1650,easing:'linear',fill:'forwards'}).finished;}
-  await wait(500);
-  panel.classList.add('title-in-flight');panel.classList.remove('opening-target');
-  cover.animate([{opacity:1},{opacity:0}],{duration:2200,easing:'ease-in-out',fill:'forwards'});
-  await ghost.animate([{transform:from},{transform:'translate(0px,0px) scale(1)'}],{duration:2200,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
-  reveal();ghost.remove();ghost=null;
- }catch(err){ghost?.remove();cover.style.removeProperty('display');reveal();}
- finally{cover.getAnimations().forEach(a=>a.cancel());cover.classList.remove('single-opening');}
- })();
+ animarSobre(cover,document.getElementById('revealed'));
 });

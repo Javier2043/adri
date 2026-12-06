@@ -1,0 +1,162 @@
+#cover .envelope-flap,
+#cover .envelope-mouth {
+  display: none;
+}
+
+#cover.physical-opening {
+  overflow: visible;
+  pointer-events: none;
+}
+
+#cover.physical-opening :is(.cover-name, .cover-date, .reveal-button, #birthday-countdown, #birthday-greeting, .welcome-ornaments) {
+  animation: envelope-clear-space .35s ease-out both;
+}
+
+#cover.physical-opening .envelope {
+  perspective: 700px;
+  transition: none;
+  animation: envelope-press .7s ease-out both;
+}
+
+#cover.physical-opening .envelope::before {
+  visibility: hidden;
+}
+
+#cover.physical-opening .envelope::after {
+  animation: envelope-seal-break .26s linear both;
+}
+
+#cover.physical-opening .wax-piece {
+  animation: envelope-wax-release .53s .24s cubic-bezier(.36,.03,.69,.59) both;
+}
+
+#cover.physical-opening .wax-piece.left {
+  --wax-drift: -12px;
+  --wax-turn: -29deg;
+}
+
+#cover.physical-opening .wax-piece.right {
+  --wax-drift: 15px;
+  --wax-turn: 33deg;
+}
+
+#cover.physical-opening .envelope-flap {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  animation: envelope-hinge .82s .28s cubic-bezier(.25,.68,.26,1) both;
+}
+
+#cover .envelope-flap::before,
+#cover .envelope-flap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0,100% 0,50% 63%);
+  backface-visibility: hidden;
+}
+
+#cover .envelope-flap::before {
+  background: linear-gradient(160deg,#f9e9d5,#e2c3ad);
+}
+
+#cover .envelope-flap::after {
+  transform: rotateY(180deg);
+  background: linear-gradient(180deg,#b89470 0%,#f6ead7 9%,#edd5b8 72%);
+}
+
+#cover.physical-opening .envelope-mouth {
+  display: block;
+  position: absolute;
+  inset: 2% 5% auto;
+  z-index: 1;
+  height: 19%;
+  background: radial-gradient(ellipse at 50% 0%,#78533878,transparent 71%);
+  animation: envelope-pocket-shadow .55s .35s both;
+}
+
+#cover.physical-opening .envelope-letter {
+  z-index: 2;
+  transform-origin: 54% 92%;
+  border-color: #bf9b78;
+  background: var(--artisan-grain),linear-gradient(130deg,#fffaf0,#f3e2cf);
+  box-shadow: inset 0 0 0 2px #fffaf0,0 4px 8px #52352638;
+  font: italic 600 clamp(19px,5vw,25px)/1.08 var(--type-display,Georgia,serif);
+  animation: envelope-extract 1.24s .83s cubic-bezier(.36,.11,.25,1) both;
+}
+
+#cover .envelope-letter small {
+  display: block;
+}
+
+#cover.physical-opening .envelope-letter small {
+  margin-top: 4px;
+  color: #a76e36;
+  font-size: .64em;
+}
+
+#cover.envelope-transferring .envelope-letter :is(.envelope-name, small) {
+  visibility: hidden;
+}
+
+#revealed.envelope-arriving :is(.intro h1, .intro h2) {
+  visibility: hidden;
+}
+
+.envelope-flight-label {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@keyframes envelope-clear-space {
+  to { opacity: 0; transform: translateY(3px); }
+}
+
+@keyframes envelope-press {
+  0%, 100% { transform: var(--envelope-rest); }
+  34% { transform: var(--envelope-rest) translateY(3px) rotate(-1.4deg) scale(.97); }
+  70% { transform: var(--envelope-rest) translateY(-1px) rotate(.6deg); }
+}
+
+@keyframes envelope-seal-break {
+  0% { opacity: 1; transform: none; }
+  85% { opacity: 1; transform: scale(.93); }
+  100% { opacity: 0; transform: scale(.93); }
+}
+
+@keyframes envelope-wax-release {
+  0% { opacity: 0; transform: scale(.93); }
+  3% { opacity: 1; transform: scale(.93); }
+  18% { opacity: 1; transform: translateX(calc(var(--wax-drift) * .3)) rotate(calc(var(--wax-turn) * .35)); }
+  75% { opacity: .8; }
+  100% { opacity: 0; transform: translate(var(--wax-drift),36px) rotate(var(--wax-turn)) scale(.78); }
+}
+
+@keyframes envelope-hinge {
+  0% { transform: rotateX(0deg); z-index: 4; }
+  18% { transform: rotateX(22deg); z-index: 4; }
+  45% { transform: rotateX(112deg); z-index: 4; }
+  46% { transform: rotateX(115deg); z-index: 1; }
+  77% { transform: rotateX(173deg); z-index: 1; }
+  89% { transform: rotateX(163deg); z-index: 1; }
+  100% { transform: rotateX(169deg); z-index: 1; }
+}
+
+@keyframes envelope-pocket-shadow {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes envelope-extract {
+  0% { opacity: 1; transform: translateY(4%) rotate(0deg); }
+  24% { opacity: 1; transform: translate(-2%,-26%) rotate(-7deg); }
+  36% { opacity: 1; transform: translate(-2%,-32%) rotate(-6deg); }
+  77% { opacity: 1; transform: translate(2%,-104%) rotate(-4deg); }
+  100% { opacity: 1; transform: translate(3%,-110%) rotate(0deg); }
+}

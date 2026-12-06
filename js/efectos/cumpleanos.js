@@ -15,8 +15,53 @@ function sync(){
 for(const event of ['playing','play','pause','ended','timeupdate','seeked','seeking','loadeddata','canplay','error','waiting','stalled'])panel.addEventListener(event,sync,true);
 new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'?r.target===panel||r.target.matches('.song-player'):Array.from(r.addedNodes).concat(Array.from(r.removedNodes)).some(n=>n.nodeType===1&&(n.matches('audio,.song-player')||n.querySelector('audio,.song-player')))))sync();}).observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 // Soft synthesized paper and wax sounds; no external assets or changes to the music players.
-let ctx;function sound(kind){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx??=new AC();if(ctx.state==='suspended')ctx.resume().catch(()=>{});const duration=kind==='paper'?.28:.15;const n=Math.ceil(ctx.sampleRate*duration);const buffer=ctx.createBuffer(1,n,ctx.sampleRate);const data=buffer.getChannelData(0);let last=0;for(let i=0;i<n;i++){const t=i/n;const white=Math.random()*2-1;last=.75*last+.25*white;const env=kind==='paper'?Math.sin(Math.PI*t)**1.5*(.7+.3*Math.sin(t*35)**2):Math.exp(-t*9)*(t<.08?1:.4);data[i]=(kind==='paper'?white*.55+last*.45:white*.65+last*.35)*env;}const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=buffer;filter.type='bandpass';filter.frequency.value=kind==='paper'?1700:850;filter.Q.value=.65;gain.gain.value=kind==='paper'?.12:.16;src.connect(filter).connect(gain).connect(ctx.destination);src.start();}catch(e){}}
-document.addEventListener('adri-wax-open',()=>sound('wax'));document.addEventListener('adri-page-turn',()=>sound('paper'));
+let soundContext;
+function prepareSound() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return null;
+  try {
+    soundContext ??= new AudioContext();
+    if (soundContext.state === 'suspended') soundContext.resume().catch(() => {});
+    return soundContext;
+  } catch {
+    return null;
+  }
+}
+
+function sound(kind) {
+  const ctx = prepareSound();
+  if (!ctx) return;
+  const wax = kind === 'wax';
+  const envelope = kind === 'envelope';
+  const duration = wax ? .12 : envelope ? .43 : .28;
+  const count = Math.ceil(ctx.sampleRate * duration);
+  const buffer = ctx.createBuffer(1, count, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let grain = 0;
+  for (let i = 0; i < count; i++) {
+    const t = i / count;
+    grain = grain * .75 + (Math.random() * 2 - 1) * .25;
+    const shape = wax
+      ? .78 * Math.exp(-t * 44) + (t > .22 ? .43 * Math.exp(-(t - .22) * 55) : 0)
+      : Math.sin(Math.PI * t) ** 1.5 * (.64 + .36 * Math.sin(t * (envelope ? 49 : 35)) ** 2);
+    data[i] = grain * shape;
+  }
+  const source = ctx.createBufferSource();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  source.buffer = buffer;
+  filter.type = 'bandpass';
+  filter.frequency.value = wax ? 1200 : envelope ? 1560 : 1700;
+  filter.Q.value = wax ? 1.1 : .85;
+  gain.gain.value = wax ? .19 : envelope ? .14 : .12;
+  source.connect(filter).connect(gain).connect(ctx.destination);
+  source.start();
+}
+
+document.addEventListener('adri-envelope-begin', prepareSound);
+document.addEventListener('adri-wax-open', () => sound('wax'));
+document.addEventListener('adri-envelope-paper', () => sound('envelope'));
+document.addEventListener('adri-page-turn', () => sound('paper'));
 // Reveal on first entry, without leaving any content hidden if animations are unavailable.
 if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);if(!reduced()&&entry.target.animate)entry.target.animate([{opacity:.72,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,easing:'ease-out'});}},{threshold:.08});for(const el of panel.querySelectorAll('.track,.back-wrap'))observer.observe(el);}
 // Special welcome only during the birthday in mainland Spain, once per page visit.
