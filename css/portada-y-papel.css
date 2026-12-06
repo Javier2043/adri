@@ -1,0 +1,68 @@
+#cover .envelope { perspective: 650px; isolation:isolate; }
+#cover .envelope::before { z-index:4; transform-origin:top center; backface-visibility:visible; }
+#cover .envelope::after { z-index:5; }
+#cover .envelope-front { position:absolute; inset:0; z-index:3; border-radius:3px; background:#fff8ee; clip-path:polygon(0 0,50% 63%,100% 0,100% 100%,0 100%); }
+#cover .envelope-letter { position:absolute; z-index:2; left:7%; top:5%; width:86%; height:86%; display:grid; place-content:center; text-align:center; background:#fffaf1; border:1px solid #d6b9b1; border-radius:3px; color:#822e46; font:11px/1.3 Georgia,serif; opacity:0; }
+#cover .envelope-letter small { font-size:7px; letter-spacing:0; text-transform:none; }
+#cover.opening .envelope { animation: envelopeSettle 1.65s ease both; }
+#cover.opening .envelope::before { animation: flapOpen .65s ease both; }
+#cover.opening .envelope::after { animation: sealAway .25s ease both; }
+#cover.opening .envelope-letter { animation: letterRise 1.05s .55s cubic-bezier(.2,.7,.2,1) both; }
+#cover.opening .reveal-button { animation: buttonAway .3s ease both; pointer-events:none; }
+#cover.opening { animation: coverAway .35s 1.65s ease both; }
+@keyframes envelopeSettle { from {transform:translateY(0) rotate(0)} to {transform:translateY(15px) rotate(0) scale(1.12)} }
+@keyframes flapOpen { 0% {transform:rotateX(0)} 55% {z-index:4} 56%,100% {z-index:1} 100% {transform:rotateX(180deg)} }
+@keyframes sealAway { to {opacity:0;transform:scale(.6)} }
+@keyframes letterRise { 0% {opacity:1;transform:translateY(0)} 45% {opacity:1;transform:translateY(-65px)} 100% {opacity:1;transform:translateY(-85px) scale(1.65)} }
+@keyframes buttonAway { to {opacity:0;transform:translateY(8px)} }
+@keyframes coverAway { to {opacity:0;transform:scale(.98)} }
+@media(prefers-reduced-motion:reduce) {
+ #cover.opening .envelope {animation:none!important}
+ #cover.opening .envelope::before {animation:flapOpen .35s ease both}
+ #cover.opening .envelope::after {animation:sealAway .15s ease both}
+ #cover.opening .envelope-letter {animation:letterGentle .35s .35s ease both}
+ #cover.opening .reveal-button {animation:buttonAway .15s ease both}
+ #cover.opening {animation:coverAway .2s .75s ease both}
+}
+@keyframes letterGentle {from{opacity:0;transform:translateY(-35px)}to{opacity:1;transform:translateY(-35px)}}
+
+/* Visual improvements */
+body{background-image:radial-gradient(ellipse at 12% 0%,#fffaf3 0%,transparent 55%),radial-gradient(ellipse at 100% 100%,#e6c6c7 0%,transparent 60%);color-scheme:light}
+#cover{padding:42px 12px;min-height:calc(100svh - 48px)}
+#cover .envelope{width:168px;height:110px;margin:40px auto 34px;cursor:pointer;box-shadow:0 18px 35px #822e4628;border-radius:6px}
+#cover .envelope:before{background:linear-gradient(145deg,#efd8d0,#d5a5aa);border-radius:5px}
+#cover .envelope:after{left:calc(50% - 21px);top:31px;width:42px;height:42px;line-height:42px;font-size:23px;box-shadow:0 3px 6px #54203144,inset 0 0 0 3px #ffffff18}
+#cover .envelope-front{background:linear-gradient(145deg,#fffaf1,#f3e1d5)}
+#cover .envelope-letter{font-size:16px;box-shadow:0 2px 6px #822e4620}
+#cover .envelope-letter small{font-size:10px}
+#cover .cover-date{margin:0 auto 6px}
+#cover .cover-name{font:italic clamp(40px,9vw,66px)/1.1 Georgia,serif;color:var(--wine);margin:0 0 28px}
+#cover .cover-caption{font:italic 16px Georgia,serif;margin:0 auto 28px;color:var(--muted)}
+#cover .reveal-button{margin:auto}
+#cover .sparkles{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.sparkles i{position:absolute;color:#a46b7b;opacity:.38;font-style:normal;animation:twinkle 4s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.13;transform:translateY(-9px) rotate(12deg)}}
+#cover.opening .cover-name,#cover.opening .cover-caption,#cover.opening .cover-date{animation:buttonAway .3s ease both}
+#cover.opening .envelope-letter{animation:letterRise 1.05s .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes letterRise{0%{opacity:1;transform:translateY(0)}45%{opacity:1;transform:translateY(-92px)}100%{opacity:1;transform:translateY(-112px) scale(1.38)}}
+#cover .envelope:focus-visible{outline:3px solid #bc788a;outline-offset:8px}
+.intro h1{font-style:italic;letter-spacing:-.055em}
+.track{position:relative;overflow:hidden}
+.track .record{border:0;border-radius:12px;width:72px;height:72px;background:linear-gradient(140deg,var(--s1,#ad7380),var(--s2,#552738));overflow:hidden}
+.track .record:before{content:'';position:absolute;inset:9px;border-radius:50%;background:repeating-radial-gradient(circle,#302129 0 2px,#5d414a 3px 4px);box-shadow:0 3px 9px #0004}
+.track .record:after{position:relative;z-index:1;background:var(--s1,#ad7380);width:22px;height:22px;font-size:13px}
+.track:nth-of-type(2){--s1:#a58a66;--s2:#553c34}
+.track:nth-of-type(3){--s1:#d49a91;--s2:#763a51}
+.track:nth-of-type(4){--s1:#879d94;--s2:#354b4a}
+.track:nth-of-type(5){--s1:#c7a773;--s2:#7b493a}
+.track:nth-of-type(6){--s1:#9e90b3;--s2:#4e385b}
+.track details[open] .record:before{animation:vinylSpin 5s linear infinite}
+@keyframes vinylSpin{to{transform:rotate(360deg)}}
+.track .record:before{background:repeating-radial-gradient(circle,#302129 0 2px,#5d414a 3px 4px),conic-gradient(transparent,#fff3,transparent);background-blend-mode:screen}
+.track details[open] ol{animation:fragmentIn .32s ease both}
+@keyframes fragmentIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+#revealed.reveal-in .track{animation:appear .55s ease both;animation-delay:calc(var(--order,0)*90ms)}
+.secret-hint{margin:28px auto 0;max-width:430px;border-top:1px solid #dfc9c0;padding:20px 8px;color:var(--muted);font:italic 15px/1.6 Georgia,serif}
+.back-wrap{text-align:center;padding:0 0 30px}
+@media(max-width:480px){#cover{min-height:calc(100svh - 28px)}#cover .envelope{width:150px;height:98px}#cover .envelope:after{top:26px} .track .record{width:52px;height:52px}.track .record:before{inset:6px}.track .record:after{width:18px;height:18px}.cover-caption{max-width:240px}}
+@media(prefers-reduced-motion:reduce){.sparkles i,.track details[open] .record:before,#revealed.reveal-in .track,.track details[open] ol{animation:none!important}#cover.opening .envelope-letter{animation:letterGentle .35s .35s ease both}#cover.opening .cover-name,#cover.opening .cover-caption,#cover.opening .cover-date{animation:none}}

@@ -1,0 +1,32 @@
+html, body {
+    scrollbar-width: none !important;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none !important;
+}
+
+p.guide {
+    display: none !important;
+}
+
+#cover:not(.opening) .envelope {
+    animation: sobreFlotante 2.5s ease-in-out infinite;
+    transform-origin: 50% 50%;
+}
+
+@keyframes sobreFlotante {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #cover:not(.opening) .envelope {
+        animation: none;
+    }
+}

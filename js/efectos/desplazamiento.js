@@ -1,0 +1,1 @@
+(()=>{let timer;const body=document.body;window.addEventListener('scroll',()=>{if(!body.classList.contains('perf-scrolling'))body.classList.add('perf-scrolling');clearTimeout(timer);timer=setTimeout(()=>body.classList.remove('perf-scrolling'),150);},{passive:true});})();

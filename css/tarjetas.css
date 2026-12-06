@@ -1,0 +1,7 @@
+.track .cover-art:before,.track .cover-art:after{display:none!important}.track .cover-art img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}.track .cover-art{display:block;position:relative;box-shadow:0 4px 11px #39262a29}.track details[open] .cover-art img{animation:none}
+
+.track .cover-art:before{display:block!important;content:'♪';position:absolute;inset:0;border-radius:inherit;background:none;box-shadow:none;color:#fffaf1;font:32px Georgia,serif;text-align:center;align-content:center;animation:none!important}.track .cover-art img{position:absolute;inset:0;z-index:2;visibility:hidden}.track .cover-art img.ready{visibility:visible}.track .cover-art:has(img.ready):before{visibility:hidden}.track .phrase-final+.phrase-final{margin-top:10px}
+
+.track .cover-art img{visibility:visible!important;object-fit:cover}.track .cover-art:before,.track .cover-art:after{display:none!important}
+
+.back-wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}.back-wrap #download-letter{white-space:nowrap}

@@ -1,0 +1,11 @@
+.birthday-greeting{color:#822e46;margin:0 auto 20px;display:grid;gap:4px;text-align:center;justify-items:center}.birthday-greeting span{font-size:30px;line-height:1}.birthday-greeting strong{font:italic 24px Georgia,serif}.birthday-greeting em{font:italic 16px Georgia,serif}.birthday-lock-notice{font-size:13px;color:#822e46;margin:0 auto 16px;max-width:260px;text-align:center;line-height:1.5}
+
+/* song-player-styles */
+.song-inline{margin-top:9px}.song-player{margin-top:12px;width:100%;aspect-ratio:16/9;min-height:200px;background:#24191d;border-radius:12px;overflow:hidden}.song-player[hidden]{display:none!important}.song-player iframe{display:block;width:100%;height:100%;border:0}
+
+.song-player.audio-only{aspect-ratio:auto;min-height:0;background:transparent;overflow:visible}.song-player.audio-only audio{display:block;width:100%;height:44px}.song-player.audio-only .audio-notice{font-size:12px;color:var(--wine);margin:8px 0}
+
+/* background-music-style */
+#background-music-controls{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:calc(100vw - 24px);padding:8px 10px;background:#fffaf1f5;border:1px solid #cdb394;border-radius:16px;box-shadow:0 4px 20px #39262a20;color:var(--wine);font:12px system-ui,sans-serif}
+#background-music-controls button,#background-music-controls select{font:inherit;color:var(--wine);background:#fffaf1;border:1px solid #b88994;border-radius:999px;padding:8px;cursor:pointer;min-height:36px}#background-music-controls button:focus-visible,#background-music-controls select:focus-visible{outline:2px solid #822e46;outline-offset:2px}#background-music-status{flex-basis:100%;font-size:11px;text-align:right}#background-music-status:empty{display:none}body{padding-bottom:80px!important}
+.song-player audio{display:block;width:100%;max-width:100%;margin:8px 0}.song-player .audio-notice{font-size:12px;color:var(--wine)}
