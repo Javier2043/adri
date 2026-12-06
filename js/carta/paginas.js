@@ -7,7 +7,12 @@
   if (!pages.length) return;
   const images = pages.map(page => page.querySelector('img'));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const desktop = matchMedia('(min-width: 760px)');
   const zoomButton = document.getElementById('letter-zoom');
+  const modeButton = document.getElementById('letter-mode');
+  const resumeButton = document.getElementById('letter-resume');
+  const storageKey = 'adri-carta-marcapaginas';
+  const content = window.adriCartaContenido;
   const paperTexture = new Image();
   paperTexture.src = 'assets/imagenes/texturas/hoja-algodon.webp';
 
@@ -15,14 +20,11 @@
   stage.className = 'book-stage';
   viewport.append(stage);
   stage.append(...pages);
-  const ribbon = document.createElement('span');
-  ribbon.className = 'book-ribbon';
-  ribbon.setAttribute('aria-hidden', 'true');
   const canvas = document.createElement('canvas');
   canvas.className = 'book-curl';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.hidden = true;
-  stage.append(ribbon, canvas);
+  stage.append(canvas);
   const ctx = canvas.getContext('2d');
 
   const nav = document.createElement('div');
@@ -43,20 +45,133 @@
   let frame = 0;
   let prepared = false;
   let zoomed = false;
+  let reading = false;
+  let saved = 0;
+  try {
+    const stored = Number(localStorage.getItem(storageKey));
+    if (Number.isInteger(stored) && stored > 0 && stored < pages.length) saved = stored;
+  } catch {}
   viewport.classList.add('flip-ready');
 
-  function display(page) {
-    pages.forEach((element, i) => { element.hidden = i !== page; });
+  const fragmentLabels = new Map([...document.querySelectorAll('.song-play[aria-controls]')].map(button => [
+    button.getAttribute('aria-controls'),
+    [button.closest('.track').querySelector('h3')?.textContent.trim(), button.textContent.match(/\(([^)]+)\)/)?.[1]].filter(Boolean).join(' · ')
+  ]));
+
+  function makeHeart() {
+    const heart = document.createElement('span');
+    heart.className = 'letter-heart';
+    heart.setAttribute('aria-hidden', 'true');
+    heart.innerHTML = '<svg viewBox="0 0 42 37" fill="none"><path pathLength="1" d="M21 33C18 31 4 22 4 13c0-9 10-12 17-3 6-9 18-7 17 2-1 8-11 17-17 21Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return heart;
+  }
+
+  function appendNotes(target, keys) {
+    if (!keys?.length) return;
+    const notes = document.createElement('span');
+    notes.className = 'letter-notes';
+    for (const id of keys) {
+      if (!fragmentLabels.has(id)) continue;
+      const note = document.createElement('button');
+      const label = 'Escuchar ' + fragmentLabels.get(id);
+      note.type = 'button';
+      note.className = 'letter-note';
+      note.dataset.letterFragment = id;
+      note.setAttribute('aria-pressed', 'false');
+      note.setAttribute('aria-label', label);
+      note.title = label;
+      note.textContent = '♪';
+      notes.append(note);
+    }
+    target.append(notes);
+  }
+
+  const ribbons = pages.slice(1).map((page, offset) => {
+    const pageNumber = offset + 1;
+    const ribbon = document.createElement('button');
+    ribbon.type = 'button';
+    ribbon.className = 'letter-bookmark';
+    ribbon.innerHTML = '<svg aria-hidden="true" width="13" height="17" viewBox="0 0 13 17" fill="none"><path d="M3 3h7v10l-3.5-2.8L3 13Z" stroke="currentColor" stroke-linejoin="round"/></svg>';
+    ribbon.addEventListener('click', () => {
+      saved = saved === pageNumber ? 0 : pageNumber;
+      try {
+        if (saved) localStorage.setItem(storageKey, String(saved));
+        else localStorage.removeItem(storageKey);
+      } catch {}
+      updateControls();
+    });
+    const transcript = document.createElement('div');
+    transcript.className = 'letter-transcript';
+    for (const paragraph of content[offset]) {
+      const text = document.createElement('p');
+      text.className = 'letter-paragraph';
+      text.textContent = paragraph.texto;
+      if (paragraph.firma) text.append(makeHeart());
+      appendNotes(text, paragraph.pistas);
+      transcript.append(text);
+
+      if (paragraph.firma || paragraph.pistas?.length) {
+        const margin = document.createElement('span');
+        margin.className = 'letter-margin';
+        margin.style.setProperty('--letter-margin-top', paragraph.top + '%');
+        if (paragraph.firma) {
+          margin.classList.add('letter-margin-signature');
+          margin.append(makeHeart());
+        }
+        appendNotes(margin, paragraph.pistas);
+        page.append(margin);
+      }
+    }
+    if (pageNumber === pages.length - 1) {
+      const code = document.createElement('span');
+      code.className = 'letter-transcript-qr';
+      code.setAttribute('role', 'img');
+      code.setAttribute('aria-label', 'Código QR de la carta original');
+      transcript.append(code);
+    }
+    page.append(transcript, ribbon);
+    return ribbon;
+  });
+
+  function spread() {
+    return desktop.matches && !reading && !zoomed;
+  }
+
+  function first(page) {
+    return spread() && page > 0 ? page - (page + 1) % 2 : page;
+  }
+
+  function neighbor(direction) {
+    if (direction > 0) return index === 0 ? 1 : first(index) + (spread() ? 2 : 1);
+    return Math.max(0, first(index) - (spread() ? 2 : 1));
+  }
+
+  function display(page, visible = [first(page), ...(spread() && page > 0 ? [first(page) + 1] : [])]) {
+    stage.classList.toggle('book-spread', spread() && page > 0);
+    pages.forEach((element, i) => { element.hidden = !visible.includes(i); });
   }
 
   function updateControls() {
-    status.textContent = index === 0 ? 'Cubierta' : `Página ${index} de ${pages.length - 1}`;
+    status.textContent = index === 0 ? 'Cubierta' : spread()
+      ? `Páginas ${first(index)} y ${first(index) + 1} de ${pages.length - 1}`
+      : `Página ${index} de ${pages.length - 1}`;
     next.textContent = index === 0 ? 'Abrir ›' : 'Siguiente ›';
     stage.classList.toggle('cover-closed', index === 0);
     prev.disabled = Boolean(turning) || index === 0;
-    next.disabled = Boolean(turning) || index === pages.length - 1;
-    zoomButton.hidden = index === 0;
+    next.disabled = Boolean(turning) || neighbor(1) >= pages.length;
+    zoomButton.hidden = index === 0 || reading;
     zoomButton.disabled = Boolean(turning);
+    modeButton.hidden = index === 0;
+    modeButton.disabled = Boolean(turning);
+    resumeButton.hidden = index !== 0 || !saved;
+    resumeButton.disabled = Boolean(turning);
+    resumeButton.textContent = `Retomar en la página ${saved}`;
+    ribbons.forEach((ribbon, offset) => {
+      const marked = saved === offset + 1;
+      ribbon.setAttribute('aria-pressed', String(marked));
+      ribbon.setAttribute('aria-label', `${marked ? 'Quitar' : 'Poner'} marcapáginas en la página ${offset + 1}`);
+      ribbon.title = marked ? 'Quitar marcapáginas' : 'Guardar esta página';
+    });
   }
 
   function setZoom(active) {
@@ -70,6 +185,8 @@
       ? 'Desliza para leer. Usa los botones para pasar de página.'
       : 'Desliza la hoja o usa las flechas para pasar de página';
     viewport.scrollTo(0, 0);
+    display(index);
+    updateControls();
   }
 
   function settle(destination) {
@@ -83,6 +200,7 @@
     if (index === 0 && zoomed) setZoom(false);
     display(index);
     updateControls();
+    dialog.dispatchEvent(new Event('adri-letter-view'));
   }
 
   function canTurn(destination) {
@@ -91,10 +209,15 @@
 
   function begin(destination) {
     const forward = destination > index;
-    const source = forward ? index : destination;
+    const spreadTurn = spread() && index > 0 && destination > 0;
+    const source = spreadTurn ? first(forward ? index : destination) + 1 : forward ? index : destination;
     const image = images[source];
+    const reverseImage = spreadTurn ? images[first(forward ? destination : index)] : null;
     if (!ctx || !image?.naturalWidth) return false;
-    const { width, height } = stage.getBoundingClientRect();
+    const rect = stage.getBoundingClientRect();
+    const pageRect = pages[source].getBoundingClientRect();
+    const width = stage.classList.contains('book-spread') ? rect.width / 2 : pageRect.width || rect.width;
+    const height = rect.height;
     if (!width || !height) return false;
 
     // Reserve room on both sides of the spine and cap backing pixels on high-DPI screens.
@@ -105,12 +228,17 @@
     if (canvas.height !== canvasHeight) canvas.height = canvasHeight;
 
     turning = {
-      forward, destination, image, width, height, ratio, progress: 0,
+      forward, destination, image, reverseImage, width, height, ratio, progress: 0,
       cover: source === 0, strips: Math.min(34, Math.max(20, Math.round(width / 12))),
       verticalLift: Math.min(40, Math.max(8, (viewport.clientHeight - height) / 2 - 2)),
       paper: source > 0 && paperTexture.naturalWidth ? ctx.createPattern(paperTexture, 'repeat') : null
     };
-    display(forward ? destination : index);
+    if (spreadTurn) {
+      display(index, forward ? [first(index), first(destination) + 1] : [first(destination), first(index) + 1]);
+    } else {
+      display(forward ? destination : index);
+    }
+    canvas.style.setProperty('--curl-width', width + 'px');
     canvas.hidden = false;
     paint();
     updateControls();
@@ -118,7 +246,7 @@
   }
 
   function paint() {
-    const { forward, image, width, height, ratio, progress, cover, strips, verticalLift, paper } = turning;
+    const { forward, image, reverseImage, width, height, ratio, progress, cover, strips, verticalLift, paper } = turning;
     const rotation = forward ? progress : 1 - progress;
     const angle = Math.PI * rotation;
     const lift = Math.sin(angle);
@@ -178,13 +306,20 @@
           ctx.fillRect(0, 0, sourceWidth, sourceHeight);
         } else {
           // Fade the back of the sheet as it settles behind the spine.
-          ctx.globalAlpha = Math.min(1, (1 - rotation) / .16);
+          ctx.globalAlpha = reverseImage ? 1 : Math.min(1, (1 - rotation) / .16);
           if (!cover) {
             ctx.fillStyle = paper || '#f7ecda';
             ctx.fillRect(right + edge, nextTop, -strip - edge + .6, height - nextTop * 2);
           }
           ctx.fillStyle = reverse;
           ctx.fillRect(right + edge, nextTop, -strip - edge + .6, height - nextTop * 2);
+          if (reverseImage?.naturalWidth) {
+            const slice = reverseImage.naturalWidth / strips;
+            ctx.drawImage(reverseImage, (strips - 1 - i) * slice, 0, slice, reverseImage.naturalHeight,
+              right + edge, nextTop, -strip - edge, height - top - nextTop);
+            ctx.fillStyle = `rgba(64,39,23,${(1 - Math.abs(cosine)) * .24})`;
+            ctx.fillRect(right + edge, nextTop, -strip - edge, height - top - nextTop);
+          }
         }
         ctx.restore();
       }
@@ -227,7 +362,7 @@
 
   function turn(destination) {
     if (!canTurn(destination)) return;
-    if (zoomed || reduced.matches || !begin(destination)) {
+    if (zoomed || reading || reduced.matches || !begin(destination)) {
       playSound();
       settle(destination);
       return;
@@ -235,13 +370,28 @@
     finish(true);
   }
 
-  prev.addEventListener('click', () => turn(index - 1));
-  next.addEventListener('click', () => turn(index + 1));
+  prev.addEventListener('click', () => turn(neighbor(-1)));
+  next.addEventListener('click', () => turn(neighbor(1)));
+  resumeButton.addEventListener('click', () => {
+    turn(saved);
+    viewport.focus({ preventScroll: true });
+  });
+  function setReading(active) {
+    if (zoomed) setZoom(false);
+    reading = active;
+    viewport.classList.toggle('letter-reading', active);
+    modeButton.setAttribute('aria-pressed', String(active));
+    modeButton.textContent = active ? 'Volver al libro' : 'Modo lectura';
+    hint.hidden = active;
+    viewport.scrollTo(0, 0);
+    settle(index);
+  }
+  modeButton.addEventListener('click', () => setReading(!reading));
   zoomButton.addEventListener('click', () => {
     if (!turning && index > 0) setZoom(!zoomed);
   });
   stage.addEventListener('pointerdown', event => {
-    if (zoomed || turning || !event.isPrimary || event.button !== 0) return;
+    if (reading || zoomed || turning || event.target.closest('button') || !event.isPrimary || event.button !== 0) return;
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, direction: 0 };
   });
   stage.addEventListener('pointermove', event => {
@@ -255,13 +405,13 @@
       }
       if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       const direction = dx < 0 ? 1 : -1;
-      if (!canTurn(index + direction)) {
+      if (!canTurn(neighbor(direction))) {
         gesture = null;
         return;
       }
       gesture.direction = direction;
       stage.setPointerCapture(event.pointerId);
-      if (!reduced.matches) begin(index + direction);
+      if (!reduced.matches) begin(neighbor(direction));
     }
     if (!turning) return;
     turning.progress = Math.max(0, Math.min(.95, -gesture.direction * dx / turning.width));
@@ -275,7 +425,7 @@
     gesture = null;
     const commit = direction && !cancel && -direction * (event.clientX - x) > Math.min(62, stage.clientWidth * .19);
     if (turning) finish(commit);
-    else if (commit) turn(index + direction);
+    else if (commit) turn(neighbor(direction));
   }
 
   stage.addEventListener('pointerup', event => release(event, false));
@@ -288,9 +438,10 @@
     if (zoomed && viewport.contains(event.target)) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    turn(index + (event.key === 'ArrowRight' ? 1 : -1));
+    turn(neighbor(event.key === 'ArrowRight' ? 1 : -1));
   });
   document.getElementById('read-letter')?.addEventListener('click', () => {
+    if (reading) setReading(false);
     settle(0);
     viewport.scrollTop = 0;
     if (prepared) return;
@@ -304,5 +455,6 @@
   reduced.addEventListener?.('change', () => {
     if (turning && reduced.matches) settle(index);
   });
+  desktop.addEventListener('change', () => settle(index));
   settle(0);
 })();

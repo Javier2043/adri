@@ -41,11 +41,6 @@
   opacity: .25;
 }
 
-#letter-pages .book-ribbon {
-  background: linear-gradient(90deg,#542032,#842e48 23%,#b05868 51%,#74283f 80%,#4d1a2e);
-  filter: drop-shadow(1px 2px 2px #35101c50);
-}
-
 .letter-actions {
   display: flex;
   align-items: center;
@@ -54,8 +49,8 @@
   gap: 6px;
 }
 
-#pdf-dialog #letter-zoom,
-#pdf-dialog #pdf-download {
+#pdf-dialog .letter-actions .btn,
+#pdf-dialog .letter-audio .btn {
   min-height: 42px;
   border-color: #b69185;
   background: #fffaf255;
@@ -64,12 +59,12 @@
   line-height: 1.25;
 }
 
-#pdf-dialog #letter-zoom:hover,
-#pdf-dialog #pdf-download:hover {
+#pdf-dialog .letter-actions .btn:hover,
+#pdf-dialog .letter-audio .btn:hover {
   background: #fffcf2;
 }
 
-#pdf-dialog #letter-zoom[aria-pressed="true"] {
+#pdf-dialog .letter-actions .btn[aria-pressed="true"] {
   border-color: #7d2943;
   background: #7d2943;
   color: #fff8eb;
@@ -88,13 +83,256 @@
   margin: 0 12px 14px 0;
 }
 
-#letter-pages.letter-zoomed .book-ribbon {
-  visibility: hidden;
+#letter-pages .book-spread {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, calc(100cqh * 1.4154), 1080px);
+  aspect-ratio: 1.4154;
+  border-radius: 6px;
+}
+
+#letter-pages .book-stage.book-spread::after {
+  background: linear-gradient(90deg, #73533849, transparent 4%, transparent 46%,
+    #89623a21 49%, #66431f7a 50%, #be98544a 50.3%, transparent 54%, transparent 97%, #77533631);
+}
+
+.book-spread .letter-page:nth-child(2n) {
+  border-radius: 6px 0 0 6px;
+}
+
+.book-curl {
+  left: calc(var(--curl-width) * -1.1);
+  width: calc(var(--curl-width) * 2.25);
+}
+
+.book-spread .book-curl {
+  left: calc(50% - var(--curl-width) * 1.1);
+}
+
+.letter-bookmark {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  left: 3px;
+  display: grid;
+  place-items: start center;
+  width: clamp(24px, 5vw, 35px);
+  min-height: 44px;
+  padding: 8px 4px 10px;
+  border: 0;
+  border-radius: 1px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  background: linear-gradient(90deg,#602337,#994257 48%,#74283f);
+  color: #ffe7b9;
+  opacity: .8;
+  cursor: pointer;
+}
+
+.letter-bookmark:hover,
+.letter-bookmark:focus-visible,
+.letter-bookmark[aria-pressed="true"] {
+  opacity: 1;
+  background: linear-gradient(90deg,#501827,#a34761 48%,#602237);
+}
+
+.letter-bookmark:focus-visible {
+  outline: 2px solid #fff3cc;
+  outline-offset: -4px;
+}
+
+.letter-bookmark[aria-pressed="true"] path {
+  fill: currentColor;
+}
+
+.letter-transcript {
+  display: none;
+}
+
+.letter-margin {
+  position: absolute;
+  top: var(--letter-margin-top);
+  right: 0;
+  z-index: 5;
+}
+
+.letter-notes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-inline-start: .25em;
+  vertical-align: middle;
+}
+
+.letter-margin .letter-notes {
+  display: grid;
+  margin: 0 1px 0 0;
+}
+
+.letter-note {
+  display: inline-grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid #b68b73;
+  border-radius: 50%;
+  background: #fff7e8;
+  color: #7d2943;
+  font: 20px/1 Georgia, serif;
+  cursor: pointer;
+}
+
+.letter-note:hover,
+.letter-note:focus-visible,
+.letter-note[aria-pressed="true"] {
+  background: #7d2943;
+  color: #fff8eb;
+}
+
+.letter-margin-signature {
+  top: calc(var(--letter-margin-top) - .75em);
+  right: auto;
+  left: 40%;
+}
+
+.letter-heart {
+  display: inline-block;
+  width: clamp(24px, 5vw, 41px);
+  margin-inline-start: .5em;
+  color: #9a3c55;
+  vertical-align: middle;
+  transform: rotate(-9deg);
+  pointer-events: none;
+}
+
+.letter-heart svg {
+  display: block;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter-heart path {
+    stroke-dasharray: 1;
+    animation: letter-ink-heart 1.35s .2s ease-out both;
+  }
+}
+
+@keyframes letter-ink-heart {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+#letter-pages.flip-ready.letter-reading {
+  display: block;
+  overflow: auto;
+  padding-inline: 12px;
+  touch-action: pan-y pinch-zoom;
+}
+
+#letter-pages.letter-reading .book-stage {
+  width: min(100%, 620px);
+  min-height: 100%;
+  aspect-ratio: auto;
+  margin: 0 auto 13px;
+}
+
+#letter-pages.letter-reading .letter-page {
+  height: auto;
+  background: #fff8e9;
+}
+
+#letter-pages.letter-reading .book-cover-page img {
+  height: auto;
+  max-height: 68dvh;
+}
+
+#letter-pages.letter-reading .letter-page:not(.book-cover-page) img,
+.letter-reading .letter-margin {
+  display: none;
+}
+
+.letter-reading .letter-transcript {
+  display: block;
+  padding: 48px clamp(17px, 5vw, 40px) 25px;
+}
+
+.letter-reading .letter-bookmark {
+  right: 7%;
+  left: auto;
+}
+
+.letter-transcript-qr {
+  display: block;
+  width: 94px;
+  aspect-ratio: 1;
+  margin: 20px 0 0 auto;
+  background: url("../assets/carta/manuscrita/pagina-4.webp") 85% 40% / 615% auto no-repeat;
+}
+
+#pdf-dialog .letter-paragraph {
+  margin: 0 0 .85em;
+  color: #3e2926;
+  font: clamp(20px, 4vw, 25px)/1.52 "Patrick Hand", "Segoe Print", cursive;
+  overflow-wrap: anywhere;
+}
+
+.letter-reading .letter-note {
+  width: 35px;
+  height: 35px;
+}
+
+.letter-audio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 9px;
+  padding: 3px 7px 3px 11px;
+  border: 1px solid #c09b8b;
+  border-radius: 11px;
+  background: #fff9eb;
+  color: #702a43;
+}
+
+#letter-audio-title {
+  flex: 1 1 100px;
+  font: italic 600 16px/1.15 "Cormorant Garamond", Georgia, serif;
+}
+
+#pdf-dialog .letter-audio .btn {
+  min-height: 35px;
+}
+
+#letter-audio-close {
+  min-width: 35px;
+  min-height: 35px;
+  border: 0;
+  border-radius: 50%;
+  background: #f2e4d7;
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+#letter-audio-status {
+  flex: 1 0 100%;
+  margin: 0 0 3px;
+}
+
+@media (min-width: 760px) {
+  #pdf-dialog[open] {
+    width: min(96vw, 1190px);
+    max-width: 96vw;
+  }
+}
+
+@media (max-width: 479px) {
+  #letter-pages.flip-ready {
+    padding-inline: 8px;
+  }
 }
 
 @media (max-width: 350px) {
-  #pdf-dialog #letter-zoom,
-  #pdf-dialog #pdf-download {
+  #pdf-dialog .letter-actions .btn {
     font-size: 11px;
     padding-inline: 8px;
   }
