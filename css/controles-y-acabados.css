@@ -123,19 +123,16 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border: 1px solid #aa7281;
-  border-radius: 50%;
-  background: #fffaf1;
-  color: #73253e;
+  color: var(--wine);
   font-size: 0;
 }
 
 .track .chev::before {
   content: "";
-  width: 7px;
-  height: 7px;
+  width: 9px;
+  height: 9px;
   border: solid currentColor;
-  border-width: 0 2px 2px 0;
+  border-width: 0 1.5px 1.5px 0;
   transform: translateY(-2px) rotate(45deg);
 }
 

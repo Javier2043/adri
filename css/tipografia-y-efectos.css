@@ -38,8 +38,17 @@ h1,h2,h3,#cover .cover-name,#cover .envelope:after,.number,.birthday-greeting st
 .vinyl-deck{position:relative;flex:none;width:max-content;isolation:isolate}
 .vinyl-deck .record{flex:none}
 .vinyl-deck .tonearm{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:visible;width:100%;height:100%;filter:drop-shadow(1px 2px 1px #0006)}
-.tonearm .arm-moving{transform-origin:83px 14px;transform:rotate(-30deg);transition:transform .65s cubic-bezier(.25,.7,.25,1)}
-.track.fusion-playing .tonearm .arm-moving{transform:rotate(0deg)}
+.tonearm .arm-moving {
+  transform-origin: 83px 14px;
+  transform: rotate(-32deg) scale(.95);
+  transition: transform .48s cubic-bezier(.25,.7,.25,1);
+}
+.track.vinyl-engaged .tonearm .arm-moving {
+  transform: rotate(var(--tonearm-angle, -23deg)) scale(.95);
+}
+.track.fusion-playing .tonearm .arm-moving {
+  transform: rotate(var(--tonearm-angle, -23deg));
+}
 #cover .envelope .wax-piece{position:absolute;left:calc(50% - 21px);top:31px;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ac5066,#822e46 60%,#531a2c);box-shadow:inset 0 0 0 2px #d2a879,0 3px 8px #54203144;z-index:6;opacity:0;pointer-events:none;color:#f5d9bb;font:italic 23px/42px Georgia;text-align:center}
 #cover .wax-piece.left{clip-path:polygon(0 0,53% 0,46% 26%,56% 43%,43% 65%,52% 100%,0 100%)}
 #cover .wax-piece.right{clip-path:polygon(53% 0,100% 0,100% 100%,52% 100%,43% 65%,56% 43%,46% 26%)}
