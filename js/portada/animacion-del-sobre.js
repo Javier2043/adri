@@ -75,8 +75,11 @@ function animarSobre(cover, panel) {
   const rest = getComputedStyle(envelope).transform;
   envelope.style.setProperty('--envelope-rest', rest === 'none' ? 'translateY(0)' : rest);
   cover.classList.add('physical-opening');
-  effects.push(setTimeout(() => dispatch('adri-wax-open'), 245));
-  effects.push(setTimeout(() => dispatch('adri-envelope-paper'), 840));
+  const timing = getComputedStyle(cover);
+  const waxDelay = parseFloat(timing.getPropertyValue('--envelope-wax-at'));
+  const paperDelay = parseFloat(timing.getPropertyValue('--envelope-paper-at'));
+  effects.push(setTimeout(() => dispatch('adri-wax-open'), waxDelay));
+  effects.push(setTimeout(() => dispatch('adri-envelope-paper'), paperDelay));
 
   (async () => {
     try {
@@ -99,7 +102,7 @@ function animarSobre(cover, panel) {
       panel.hidden = false;
       window.scrollTo(0, 0);
 
-      const options = { duration: 790, easing: 'cubic-bezier(.27,.75,.30,1)', fill: 'both' };
+      const options = { duration: 970, easing: 'cubic-bezier(.27,.75,.30,1)', fill: 'both' };
       cover.classList.add('envelope-transferring');
       await Promise.all([
         animate(cover, [{ opacity: 1 }, { opacity: 0 }], options),
