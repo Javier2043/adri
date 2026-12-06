@@ -141,3 +141,21 @@
     transition: none;
   }
 }
+
+.music-postscript {
+  max-width: 520px;
+  margin: 0 auto 56px;
+  padding: 18px 12px 0;
+  border-top: 1px solid #c9a47780;
+  color: var(--ink);
+  font: italic 1rem/1.7 var(--type-reading, Georgia, serif);
+  text-align: center;
+}
+
+.music-postscript p {
+  margin: 0;
+}
+
+.music-postscript strong {
+  color: var(--wine);
+}
