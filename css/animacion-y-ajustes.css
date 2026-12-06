@@ -174,7 +174,7 @@ body.fusion-mini-open{padding-bottom:calc(var(--song-bar-height,110px) + var(--b
 #letter-pages.flip-ready{background:radial-gradient(ellipse at 45% 25%,#eaddca,#b79d83);padding:16px 22px 24px;box-shadow:inset 0 3px 18px #50331d32}
 .book-stage{background:#fffaf0;border-radius:3px 6px 6px 3px;box-shadow:1px 2px 0 #fff6e6,3px 4px 0 #b8a18b,4px 6px 0 #f4e8d6,6px 8px 0 #a88b70,8px 10px 0 #ead9bf,13px 17px 24px #38221950}
 .book-stage:after{background:linear-gradient(90deg,#513c2938,transparent 5%,transparent 97%,#775b4028);z-index:4}
-.book-curl{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;display:block}
+.book-curl{position:absolute;left:-110%;top:-20%;width:225%;height:140%;z-index:3;pointer-events:none;display:block}
 #letter-pages .letter-page{box-shadow:inset 0 0 12px #9c744b22}
 @media(max-width:600px){#letter-pages.flip-ready{padding:9px 12px 17px}}
 
