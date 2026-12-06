@@ -181,6 +181,12 @@ body.fusion-mini-open{padding-bottom:calc(var(--song-bar-height,110px) + var(--b
 /* smooth-song-fold */
 .track .song-fold-content{display:flow-root;min-height:0;}
 .track details .song-fold-content>ol{animation:none!important;transform:none!important;}
+.track details.song-folding-active .song-fold-content{overflow:hidden;}
+.track details.song-folding-active>summary{
+  background:rgba(248,235,222,.94)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
 body.song-folding{overflow-anchor:none;}
 .song-folding #fusion-dust i,.song-folding .artisan-star,.song-folding .sparkles i{animation-play-state:paused!important;}
 
