@@ -18,7 +18,7 @@ function doPost(e) {
   if (!webhook) return responder('Falta configurar el webhook');
 
   var esVisita = evento === 'visita';
-  var aviso = esVisita ? parametros.aviso : null;
+  var aviso = parametros.aviso;
   if (aviso && !/^[a-f0-9]{24}$/.test(aviso)) return responder('Aviso invalido');
 
   var clave = esVisita ? 'ULTIMA_VISITA' : 'ULTIMO_AVISO';
@@ -27,20 +27,12 @@ function doPost(e) {
 
   try {
     var ahora = Date.now();
-    var cache;
-    var claveVisita;
-    var claveMinuto;
-    var totalMinuto;
-    if (esVisita) {
-      cache = CacheService.getScriptCache();
-      claveMinuto = 'visitas-minuto:' + Math.floor(ahora / 60000);
-      totalMinuto = Number(cache.get(claveMinuto) || 0);
-      if (aviso) {
-        claveVisita = 'visita:' + aviso;
-        if (cache.get(claveVisita)) return responder('Aviso repetido');
-      }
-      if (totalMinuto >= 12) return responder('Demasiadas visitas seguidas');
-    }
+    var cache = CacheService.getScriptCache();
+    var claveMinuto = evento + '-minuto:' + Math.floor(ahora / 60000);
+    var totalMinuto = Number(cache.get(claveMinuto) || 0);
+    var claveAviso = aviso ? evento + ':' + aviso : null;
+    if (claveAviso && cache.get(claveAviso)) return responder('Aviso repetido');
+    if (totalMinuto >= 12) return responder('Demasiados avisos seguidos');
 
     // Older versions of the page still send events without an id.
     if (!aviso) {
@@ -61,8 +53,8 @@ function doPost(e) {
       payload: JSON.stringify({ content: mensaje + ' el ' + hora + ' (hora peninsular).' })
     });
 
-    if (esVisita) cache.put(claveMinuto, String(totalMinuto + 1), 120);
-    if (aviso) cache.put(claveVisita, 'enviado', 600);
+    cache.put(claveMinuto, String(totalMinuto + 1), 120);
+    if (claveAviso) cache.put(claveAviso, 'enviado', 600);
     else propiedades.setProperty(clave, String(ahora));
     return responder('Aviso enviado');
   } finally {

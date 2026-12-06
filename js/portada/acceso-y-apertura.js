@@ -46,7 +46,19 @@ document.getElementById('discover').addEventListener('click',function(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  let ghost;
- function reveal(){cover.hidden=true;for(const prop of ['position','left','top','width','height','margin','z-index'])cover.style.removeProperty(prop);panel.hidden=false;panel.classList.remove('opening-target','title-in-flight');title.classList.remove('ink-writing');window.scrollTo(0,0);title.focus({preventScroll:true});}
+ function reveal() {
+  if (cover.hidden) return;
+  cover.hidden = true;
+  for (const prop of ['position', 'left', 'top', 'width', 'height', 'margin', 'z-index']) {
+   cover.style.removeProperty(prop);
+  }
+  panel.hidden = false;
+  panel.classList.remove('opening-target', 'title-in-flight');
+  title.classList.remove('ink-writing');
+  window.scrollTo(0, 0);
+  title.focus({ preventScroll: true });
+  document.dispatchEvent(new Event('adri-envelope-opened'));
+ }
  const envelope=cover.querySelector('.envelope');
  envelope.style.setProperty('--opening-start-transform',getComputedStyle(envelope).transform==='none'?'translateY(0px)':getComputedStyle(envelope).transform);
  cover.classList.add('opening','single-opening');document.dispatchEvent(new Event('adri-wax-open'));

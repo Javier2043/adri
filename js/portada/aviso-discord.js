@@ -10,13 +10,13 @@
     });
   }
 
-  function avisarVisita() {
-    // This value belongs to one page load and is reused only for a retry.
+  function avisar(evento) {
+    // This value is specific to one event and is reused only for its retry.
     const bytes = crypto.getRandomValues(new Uint8Array(12));
     const aviso = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-    const body = new URLSearchParams({ evento: 'visita', aviso });
+    const body = new URLSearchParams({ evento, aviso });
     const reintentar = () => enviar(body).catch(error => {
-      console.warn('No se pudo solicitar el aviso de visita.', error);
+      console.warn('No se pudo solicitar el aviso de Discord.', error);
     });
     enviar(body).catch(() => {
       if (navigator.onLine) setTimeout(reintentar, 1000);
@@ -24,10 +24,6 @@
     });
   }
 
-  document.addEventListener('adri-wax-open', () => {
-    enviar(new URLSearchParams({ evento: 'sobre_abierto' })).catch(error => {
-      console.warn('No se pudo solicitar el aviso de apertura.', error);
-    });
-  }, { once: true });
-  avisarVisita();
+  document.addEventListener('adri-envelope-opened', () => avisar('sobre_abierto'));
+  avisar('visita');
 })();
