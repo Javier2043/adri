@@ -15,13 +15,22 @@ const FADE_MS=1200;
 let soundContext=null;
 levels.set(bg,0);
 function unlockSound(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!soundContext)soundContext=new AC();if(soundContext.state!=='running')soundContext.resume().then(()=>{gainFor(bg);}).catch(()=>{});else gainFor(bg);}catch{}}
-for(const type of ['pointerdown','touchend','click','keydown'])document.addEventListener(type,unlockSound,{capture:true,passive:true});
+for(const type of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(type,unlockSound,{capture:true,passive:true});
 function gainFor(audio){if(gains.has(audio))return gains.get(audio);if(!soundContext||soundContext.state!=='running')return null;try{const node=soundContext.createGain();node.gain.value=levels.get(audio)??audio.volume;const source=soundContext.createMediaElementSource(audio);source.connect(node);node.connect(soundContext.destination);audio.volume=1;gains.set(audio,node);return node;}catch{return null;}}
 function setLevel(audio,value){value=Math.max(0,Math.min(1,value));levels.set(audio,value);const node=gainFor(audio);if(node){const now=soundContext.currentTime;node.gain.cancelScheduledValues(now);node.gain.setValueAtTime(value,now);}else audio.volume=value;}
 window.adriSetLevel=setLevel;
 window.adriFade=fade;
 function cancelFade(audio){const f=fades.get(audio);if(!f)return;cancelAnimationFrame(f.frame);clearTimeout(f.timer);const t=Math.min(1,Math.max(0,(performance.now()-f.start)/f.duration));const value=f.from+(f.target-f.from)*t;fades.delete(audio);setLevel(audio,value);f.resolve(false);}
-function fade(audio,target,duration=FADE_MS){const prior=fades.get(audio);if(prior&&prior.target===target)return prior.promise;cancelFade(audio);const from=levels.get(audio)??audio.volume;const node=gainFor(audio);if(Math.abs(from-target)<.002||!duration){setLevel(audio,target);return Promise.resolve(true);}const f={frame:0,timer:0,start:performance.now(),duration,from,target};f.promise=new Promise(resolve=>{f.resolve=resolve;});fades.set(audio,f);function finish(){if(fades.get(audio)!==f)return;fades.delete(audio);setLevel(audio,target);f.resolve(true);}if(node){const now=soundContext.currentTime;node.gain.cancelScheduledValues(now);node.gain.setValueAtTime(from,now);node.gain.linearRampToValueAtTime(target,now+duration/1000);f.timer=setTimeout(finish,duration);}else{function step(now){if(fades.get(audio)!==f)return;const t=Math.min(1,(now-f.start)/duration);const value=from+(target-from)*t;levels.set(audio,value);audio.volume=value;if(t<1)f.frame=requestAnimationFrame(step);else finish();}f.frame=requestAnimationFrame(step);}return f.promise;}
+function fade(audio,target,duration=FADE_MS){const prior=fades.get(audio);if(prior&&prior.target===target)return prior.promise;cancelFade(audio);const from=levels.get(audio)??audio.volume;const node=gainFor(audio);if(Math.abs(from-target)<.002||!duration){setLevel(audio,target);return Promise.resolve(true);}const f={frame:0,timer:0,start:performance.now(),duration,from,target};f.promise=new Promise(resolve=>{f.resolve=resolve;});fades.set(audio,f);function finish(){if(fades.get(audio)!==f)return;fades.delete(audio);setLevel(audio,target);f.resolve(true);}if(node){const now=soundContext.currentTime;node.gain.cancelScheduledValues(now);node.gain.setValueAtTime(from,now);node.gain.linearRampToValueAtTime(target,now+duration/1000);f.timer=setTimeout(finish,duration);}else{
+  function step(now){
+    if(fades.get(audio)!==f)return;
+    const progress=Math.max(0,Math.min(1,(now-f.start)/duration));
+    setLevel(audio,from+(target-from)*progress);
+    if(progress<1)f.frame=requestAnimationFrame(step);
+    else finish();
+  }
+  f.frame=requestAnimationFrame(step);
+}return f.promise;}
 function pauseBg(){const req=++bgRequest,deck=bg;fade(deck,0).then(ok=>{if(ok&&req===bgRequest&&deck===bg)deck.pause();});refresh();}
 function resumeBg(){if(!enabled||occupied()){pauseBg();return;}if(bg.currentTime>=bgEnds[bgIndex]){nextBackground();return;}const req=++bgRequest;bgEnding=false;bg.muted=false;if(bg.paused)setLevel(bg,0);bg.play().then(()=>{if(req===bgRequest){blocked=false;fade(bg,1);refresh();}}).catch(()=>{if(req===bgRequest){blocked=true;refresh();}});}
 function nextIndex(){return bgOrder[(bgOrder.indexOf(bgIndex)+1)%bgOrder.length];}
@@ -34,9 +43,14 @@ select.addEventListener('change',()=>choose(Number(select.value)));
 function nextBackground(){if(!switching&&bgIndex===Number(select.value))choose(nextIndex());}
 function bindBackground(deck){deck.addEventListener('loadedmetadata',()=>{if(deck!==bg)return;const start=bgStarts[bgIndex];if(Number.isFinite(deck.duration)&&deck.duration>start&&Math.abs(deck.currentTime-start)>.5)deck.currentTime=start;});deck.addEventListener('timeupdate',()=>{if(deck!==bg||deck.paused||!enabled||occupied()||switching)return;const end=Math.min(bgEnds[bgIndex],Number.isFinite(deck.duration)?deck.duration:Infinity);if(end-deck.currentTime<=FADE_MS/1000)nextBackground();});deck.addEventListener('ended',()=>{if(deck===bg&&enabled&&!occupied())nextBackground();});deck.addEventListener('error',()=>{if(deck===bg)refresh();});}
 bindBackground(bg);prepare(nextIndex());
-// Autoplay can be blocked; retry on the first interaction without overriding an explicit mute.
-function unlock(e){if(e.target.closest('#background-music-controls,.song-play,#fusion-mini'))return;if(enabled&&!occupied()&&bg.paused)resumeBg();}
-document.addEventListener('click',unlock);document.addEventListener('keydown',unlock);
+// Retry in the browser's gesture handler when autoplay needs user interaction.
+function retryBackground(event){
+  if(event.target.closest?.('#background-music-toggle,#background-music-select,.song-play,#fusion-mini'))return;
+  if(enabled&&!occupied()&&bg.paused)resumeBg();
+}
+for(const type of ['pointerup','touchend','click','keydown']){
+  document.addEventListener(type,retryBackground,{capture:true,passive:true});
+}
 let outgoing=null;function flushOutgoing(){if(outgoing){retire(outgoing);outgoing=null;}}function close(resume=true,hold=false){flushOutgoing();if(!active){if(resume)resumeBg();return;}const old=active;active=null;old.panel.replaceChildren();old.panel.hidden=true;old.button.setAttribute('aria-expanded','false');old.button.textContent=old.label;if(hold)outgoing=old.audio;else retire(old.audio);if(resume)resumeBg();}
 function open(button){if(active?.button===button){close();return;}close(false,true);const panel=document.getElementById(button.getAttribute('aria-controls'));const audio=document.createElement('audio');audio.controls=false;audio.preload='auto';setLevel(audio,0);audio.muted=false;audio.setAttribute('aria-label','Reproductor de audio');const start=Number(button.dataset.start)||0;const file=button.dataset.audio||songs[button.dataset.video];audio.src=file+(start?'#t='+start:'');panel.classList.add('audio-only');const state={button,panel,audio,label:button.textContent,wantsPlay:true,ending:false};active=state;panel.hidden=false;panel.append(audio);button.setAttribute('aria-expanded','true');button.textContent='Cerrar reproductor';const notice=document.createElement('p');notice.className='audio-notice';notice.hidden=true;notice.textContent='No se ha podido cargar el audio. Puedes utilizar el enlace de YouTube.';panel.append(notice);
 const finish=button.dataset.end===undefined?Infinity:Number(button.dataset.end);
