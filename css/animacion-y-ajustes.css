@@ -228,6 +228,46 @@ body.song-folding{overflow-anchor:none;}
   height: auto;
   margin-top: 6px;
 }
+
+.riddle-letter-page {
+  position: relative;
+}
+
+#riddle-paragraph-marker {
+  position: absolute;
+  inset-inline: 10.5%;
+  top: var(--passage-top);
+  height: var(--passage-height);
+  border: 1px solid #aa753c;
+  border-radius: 4px;
+  background: #e8ba6133;
+  pointer-events: none;
+  outline: none;
+}
+
+#riddle-paragraph-marker[data-passage="felicitacion"] {
+  --passage-top: 25.3%;
+  --passage-height: 7.3%;
+}
+
+#riddle-paragraph-marker[data-passage="carino"] {
+  --passage-top: 33.6%;
+  --passage-height: 12.5%;
+}
+
+#riddle-paragraph-marker[data-passage="paseo"] {
+  --passage-top: 72.1%;
+  --passage-height: 14%;
+}
+
+#riddle-paragraph-marker[data-passage="abrazo"] {
+  --passage-top: 87.6%;
+  --passage-height: 4%;
+}
+
+#riddle-show-paragraph {
+  margin: 0 6px 6px 0;
+}
 .track .record{width:94px;height:94px}.track details>summary .tracktop,.track details[open]>summary .tracktop{min-height:94px}.vinyl-deck{border-radius:14px;box-shadow:0 3px 8px #39262a19}.track .song-fold-content{contain:layout paint}.song-folding .track{transition:none!important}
 #cover.single-opening .envelope::before{animation-duration:2s!important;animation-delay:.75s!important}#cover.single-opening .envelope-letter{animation-duration:1.75s!important;animation-delay:2.7s!important}#cover.single-opening .envelope-front{transform:translateZ(0)!important;will-change:opacity;z-index:3!important;backface-visibility:visible!important}#cover.single-opening .envelope{transition:none!important;transform-style:flat!important}#cover.single-opening .envelope-letter{will-change:transform,opacity}
 .artisan-stars{position:fixed;inset:0;transform:translateZ(0);contain:strict}.artisan-star{will-change:transform,opacity}.perf-scrolling .artisan-star,.song-folding .artisan-star{animation-play-state:running!important}

@@ -40,12 +40,19 @@ function retire(audio){fade(audio,0).then(()=>{audio.pause();audio.removeAttribu
 async function choose(i){if(i===bgIndex&&!switching){select.value=String(i);resumeBg();return;}const req=++bgRequest;switching=true;select.value=String(i);blocked=false;const old=bg, incoming=prepare(i);standby=null;standbyIndex=-1;bg=incoming;bgIndex=i;bgEnding=false;bindBackground(incoming);if(!enabled||occupied()){retire(old);switching=false;prepare(nextIndex());refresh();return;}try{await incoming.play();if(req!==bgRequest||bg!==incoming){retire(old);if(bg!==incoming)retire(incoming);else if(!enabled||occupied())pauseBg();return;}fade(incoming,1);retire(old);}catch{retire(old);if(bg===incoming){blocked=true;refresh();}}finally{if(bg===incoming){switching=false;prepare(nextIndex());refresh();}}}
 toggle.addEventListener('click',()=>{if(enabled&&blocked&&!occupied()){resumeBg();return;}enabled=!enabled;blocked=false;enabled?resumeBg():pauseBg();refresh();});
 select.addEventListener('change',()=>choose(Number(select.value)));
+document.querySelectorAll('.postscript-funds [data-background]').forEach(button => {
+  button.addEventListener('click', () => {
+    close(false);
+    enabled = true;
+    choose(Number(button.dataset.background));
+  });
+});
 function nextBackground(){if(!switching&&bgIndex===Number(select.value))choose(nextIndex());}
 function bindBackground(deck){deck.addEventListener('loadedmetadata',()=>{if(deck!==bg)return;const start=bgStarts[bgIndex];if(Number.isFinite(deck.duration)&&deck.duration>start&&Math.abs(deck.currentTime-start)>.5)deck.currentTime=start;});deck.addEventListener('timeupdate',()=>{if(deck!==bg||deck.paused||!enabled||occupied()||switching)return;const end=Math.min(bgEnds[bgIndex],Number.isFinite(deck.duration)?deck.duration:Infinity);if(end-deck.currentTime<=FADE_MS/1000)nextBackground();});deck.addEventListener('ended',()=>{if(deck===bg&&enabled&&!occupied())nextBackground();});deck.addEventListener('error',()=>{if(deck===bg)refresh();});}
 bindBackground(bg);prepare(nextIndex());
 // Retry in the browser's gesture handler when autoplay needs user interaction.
 function retryBackground(event){
-  if(event.target.closest?.('#background-music-toggle,#background-music-select,.song-play,#fusion-mini'))return;
+  if(event.target.closest?.('#background-music-toggle,#background-music-select,.song-play,#fusion-mini,.postscript-funds'))return;
   if(enabled&&!occupied()&&bg.paused)resumeBg();
 }
 for(const type of ['pointerup','touchend','click','keydown']){

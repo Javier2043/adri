@@ -159,3 +159,25 @@
 .music-postscript strong {
   color: var(--wine);
 }
+
+.postscript-funds {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 14px;
+}
+
+.music-postscript .postscript-funds .btn {
+  min-height: 44px;
+  padding: 6px 11px;
+  border-color: #c9a47799;
+  background: #fffaf166;
+  color: var(--wine);
+  font: 500 13px/1.2 var(--type-ui, system-ui, sans-serif);
+}
+
+.music-postscript .postscript-funds .btn:hover {
+  border-color: #a76d7f;
+  background: #fffaf1;
+}

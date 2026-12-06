@@ -8,6 +8,25 @@ let riddleStage = 1;
 let attempts = 0;
 const secretAnswer = q('#secret-answer');
 const secretFeedback = q('#secret-feedback');
+const letterPreview = q('#riddle-letter-preview');
+const passageButton = q('#riddle-show-paragraph');
+const passageMarker = q('#riddle-paragraph-marker');
+
+function showPassageHint(passage) {
+  passageButton.hidden = !passage;
+  passageMarker.hidden = true;
+  passageMarker.dataset.passage = passage || '';
+}
+
+passageButton.addEventListener('click', () => {
+  letterPreview.open = true;
+  passageMarker.hidden = false;
+  passageMarker.focus({ preventScroll: true });
+  passageMarker.scrollIntoView({
+    block: 'center',
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+  });
+});
 
 function showRiddleStage(stage) {
   riddleStage = stage;
@@ -15,7 +34,8 @@ function showRiddleStage(stage) {
   const second = stage === 2;
   q('#riddle-first').hidden = second;
   q('#riddle-second').hidden = !second;
-  q('#riddle-letter-preview').open = false;
+  letterPreview.open = false;
+  showPassageHint(null);
   q('#riddle-stage').textContent = second ? 'LLAVE 2 DE 2' : 'LLAVE 1 DE 2';
   q('#riddle-answer-label').textContent = second ? '¿Qué palabra has encontrado en la carta?' : '¿Qué palabra esconden?';
   q('#riddle-submit').textContent = second ? 'Abrir el sobre' : 'Comprobar primera llave';
@@ -28,6 +48,7 @@ q('#secret-form').addEventListener('submit', event => {
   const result = window.adriPistasAcceso.comprobar(secretAnswer.value, riddleStage, ++attempts);
   if (!result.correcta) {
     secretFeedback.textContent = result.pista;
+    showPassageHint(result.pasaje);
     return;
   }
   if (riddleStage === 1) {
