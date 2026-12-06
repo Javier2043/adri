@@ -4,6 +4,21 @@
   box-shadow: 0 24px 70px #28121b70, inset 0 1px 0 #fff9;
 }
 
+#letter-pages:not(.flip-ready) .letter-page {
+  height: auto;
+  width: min(100%, 550px);
+  margin: 0 auto 10px;
+}
+
+#letter-pages:not(.flip-ready) .letter-page img {
+  height: auto;
+}
+
+#letter-pages:not(.flip-ready) + .letter-nav,
+#letter-pages:not(.flip-ready) ~ .letter-nav-hint {
+  display: none;
+}
+
 #letter-pages.flip-ready {
   border-color: #ab8057;
   background:

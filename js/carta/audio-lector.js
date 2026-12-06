@@ -5,6 +5,7 @@
   const play = document.getElementById('letter-audio-play');
   const close = document.getElementById('letter-audio-close');
   const status = document.getElementById('letter-audio-status');
+  if (!dialog || !player || !title || !play || !close || !status) return;
   const sources = new Map([...document.querySelectorAll('.song-play[aria-controls]')].map(button => [
     button.getAttribute('aria-controls'), button
   ]));

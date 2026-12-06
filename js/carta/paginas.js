@@ -13,6 +13,8 @@
   const resumeButton = document.getElementById('letter-resume');
   const storageKey = 'adri-carta-marcapaginas';
   const content = window.adriCartaContenido;
+  const hasTranscript = Array.isArray(content) && content.length === pages.length - 1
+    && content.every(page => Array.isArray(page) && page.length > 0);
   const paperTexture = new Image();
   paperTexture.src = 'assets/imagenes/texturas/hoja-algodon.webp';
 
@@ -51,7 +53,6 @@
     const stored = Number(localStorage.getItem(storageKey));
     if (Number.isInteger(stored) && stored > 0 && stored < pages.length) saved = stored;
   } catch {}
-  viewport.classList.add('flip-ready');
 
   const fragmentLabels = new Map([...document.querySelectorAll('.song-play[aria-controls]')].map(button => [
     button.getAttribute('aria-controls'),
@@ -100,6 +101,9 @@
       } catch {}
       updateControls();
     });
+    page.append(ribbon);
+    if (!hasTranscript) return ribbon;
+
     const transcript = document.createElement('div');
     transcript.className = 'letter-transcript';
     for (const paragraph of content[offset]) {
@@ -129,7 +133,7 @@
       code.setAttribute('aria-label', 'Código QR de la carta original');
       transcript.append(code);
     }
-    page.append(transcript, ribbon);
+    page.append(transcript);
     return ribbon;
   });
 
@@ -161,11 +165,15 @@
     next.disabled = Boolean(turning) || neighbor(1) >= pages.length;
     zoomButton.hidden = index === 0 || reading;
     zoomButton.disabled = Boolean(turning);
-    modeButton.hidden = index === 0;
-    modeButton.disabled = Boolean(turning);
-    resumeButton.hidden = index !== 0 || !saved;
-    resumeButton.disabled = Boolean(turning);
-    resumeButton.textContent = `Retomar en la página ${saved}`;
+    if (modeButton) {
+      modeButton.hidden = index === 0 || !hasTranscript;
+      modeButton.disabled = Boolean(turning);
+    }
+    if (resumeButton) {
+      resumeButton.hidden = index !== 0 || !saved;
+      resumeButton.disabled = Boolean(turning);
+      resumeButton.textContent = `Retomar en la página ${saved}`;
+    }
     ribbons.forEach((ribbon, offset) => {
       const marked = saved === offset + 1;
       ribbon.setAttribute('aria-pressed', String(marked));
@@ -372,7 +380,7 @@
 
   prev.addEventListener('click', () => turn(neighbor(-1)));
   next.addEventListener('click', () => turn(neighbor(1)));
-  resumeButton.addEventListener('click', () => {
+  resumeButton?.addEventListener('click', () => {
     turn(saved);
     viewport.focus({ preventScroll: true });
   });
@@ -386,7 +394,7 @@
     viewport.scrollTo(0, 0);
     settle(index);
   }
-  modeButton.addEventListener('click', () => setReading(!reading));
+  modeButton?.addEventListener('click', () => setReading(!reading));
   zoomButton.addEventListener('click', () => {
     if (!turning && index > 0) setZoom(!zoomed);
   });
@@ -455,6 +463,9 @@
   reduced.addEventListener?.('change', () => {
     if (turning && reduced.matches) settle(index);
   });
-  desktop.addEventListener('change', () => settle(index));
+  const syncLayout = () => settle(index);
+  if (desktop.addEventListener) desktop.addEventListener('change', syncLayout);
+  else desktop.addListener(syncLayout);
   settle(0);
+  viewport.classList.add('flip-ready');
 })();
