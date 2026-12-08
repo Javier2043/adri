@@ -52,7 +52,7 @@ if (cursi && cursiToggle) {
 const keyForm = $('cursi-key-form');
 const keyAnswer = $('cursi-key-answer');
 const keyFeedback = $('cursi-key-feedback');
-const keySuccess = $('cursi-key-success');
+const keySuccess = $('cursi-key-success');const keyHintBtn = $('cursi-key-hint');const cursiClue = $('cursi-clue');cursi?.querySelector('.cursi-close')?.addEventListener('click', () => { if (cursi.open) cursiToggle?.click(); });keyHintBtn?.addEventListener('click', () => { cursi?.querySelector('.cursi-poem')?.classList.add('acrostic-hint'); if (cursiClue) cursiClue.hidden = false; keyHintBtn.hidden = true; });
 const progressKey = 'adri-constelacion-progreso';
 function saveProgress() {
   try {

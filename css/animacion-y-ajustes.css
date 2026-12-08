@@ -180,7 +180,7 @@ body.song-folding{overflow-anchor:none;}
 @keyframes adri-flat-flap{0%{transform:scaleY(1);z-index:4}49.99%{transform:scaleY(.001);z-index:4}50%{transform:scaleY(-.001);z-index:1}100%{transform:scaleY(-1);z-index:1}}
 
 /* final-polish */
-#entry-riddle::backdrop{background:#39262a77;backdrop-filter:blur(8px)}.riddle-clues{text-align:left;display:grid;gap:6px;padding:14px;border:1px solid #d6b9b1;border-radius:12px;background:#fffaf177;font:italic 15px/1.5 Georgia,serif}.riddle-clues div::first-letter{font-weight:600;color:var(--wine)}#entry-riddle #secret-form{display:grid;gap:8px;margin-top:16px}
+#entry-riddle::backdrop{background:#39262a77;backdrop-filter:blur(8px)}#entry-riddle .secret-game{margin:0;border:0;padding:12px;width:min(860px,88vw);max-width:none}.riddle-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}.riddle-statement{display:grid;gap:10px;text-align:left}.riddle-statement>p{margin:0}.riddle-clues{text-align:left;display:grid;gap:6px;padding:14px;border:1px solid #d6b9b1;border-radius:12px;background:#fffaf177;font:italic 15px/1.5 Georgia,serif}.riddle-clues div::first-letter{font-weight:600;color:var(--wine)}#entry-riddle #secret-form{display:grid;gap:8px;margin-top:6px}@media(min-width:680px){.riddle-layout{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:18px}}
 
 #riddle-letter-preview {
   text-align: left;

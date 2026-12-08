@@ -64,6 +64,36 @@
   transform: translateY(2px) rotate(225deg);
 }
 
+.cursi-notice {
+  max-width: 560px;
+  margin: 18px auto 0;
+  padding: 14px 18px;
+  border: 1px solid #d7b4b0;
+  border-radius: 16px;
+  background: #fdf2ec;
+  color: #5d3640;
+  font-size: 14px;
+  line-height: 1.55;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  text-align: left;
+}
+.cursi-notice p {
+  margin: 0;
+  flex: 1 1 240px;
+}
+.cursi-notice .cursi-close {
+  flex: none;
+  padding: 7px 13px;
+  font-size: 13px;
+  border-color: #c2939c;
+  color: var(--wine);
+  background: #fffaf5;
+}
+
 .cursi-poem {
   max-width: 560px;
   margin: 22px auto 0;
@@ -475,7 +505,8 @@ body{background:#f4e9dc;color:var(--ink)}
 }
 
 /* 2. Acróstico en .cursi-verses */
-.cursi-verses span::first-letter {
+.cursi-poem.acrostic-hint .cursi-verses span::first-letter,
+.cursi-poem.acrostic-solved .cursi-verses span::first-letter {
   color: var(--wine);
   font-style: normal;
   font-weight: 700;
