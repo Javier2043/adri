@@ -520,10 +520,48 @@ body{background:#f4e9dc;color:var(--ink)}
   border-color: #f0ca8a99;
   box-shadow: 0 12px 32px #08071877, 0 0 24px #e6be7826;
 }
+#cg-party .party-sky-lyric {
+  min-height: 3.2em;
+  display: grid;
+  place-items: center;
+  max-width: 34ch;
+  margin: 2px auto;
+  padding: 0 8px;
+  font: italic 500 clamp(19px, 4.4vw, 26px)/1.35 var(--type-display, Georgia, serif);
+  color: #ffe8b7;
+  text-shadow: 0 2px 14px rgba(10, 9, 26, .92), 0 0 18px rgba(245, 203, 131, .45);
+  opacity: 0;
+  transition: opacity .28s ease;
+}
+#cg-party .party-sky-lyric.is-visible {
+  opacity: 1;
+}
+#cg-party .party-sky-lyric .sky-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+#cg-party .party-sky-lyric .sky-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(4px);
+  filter: blur(1px);
+  transition: opacity .22s ease, transform .24s ease, filter .24s ease;
+}
+#cg-party .party-sky-lyric .sky-char.is-on {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .letter-dot,
   #cg-heart,
-  #apartado-cursi > .cursi-toggle {
+  #apartado-cursi > .cursi-toggle,
+  #cg-party .party-sky-lyric,
+  #cg-party .party-sky-lyric .sky-char {
     transition: none !important;
+  }
+  #cg-party .party-sky-lyric .sky-char {
+    transform: none;
+    filter: none;
   }
 }
