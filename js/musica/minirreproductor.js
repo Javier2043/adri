@@ -16,8 +16,8 @@ function stepVinyl(now) {
   }
   const dt = Math.min(0.05, Math.max(0, (now - vinylLast) / 1000));
   vinylLast = now;
-  const target = vinylPlaying ? 105 : 0;
-  vinylSpeed += (target - vinylSpeed) * Math.min(1, dt * (vinylPlaying ? 4.4 : 2.9));
+  const target = vinylPlaying ? 155 : 0;
+  vinylSpeed += (target - vinylSpeed) * Math.min(1, dt * (vinylPlaying ? 2.1 : 1.7));
   if (vinylSpeed < 0.25 && !vinylPlaying) {
     vinylSpeed = 0;
     vinylTrack.style.setProperty('--tonearm-wobble', '0deg');
@@ -27,8 +27,11 @@ function stepVinyl(now) {
   const disc = vinylTrack.querySelector('.record.cover-art');
   if (disc) disc.style.transform = 'rotate(' + vinylAngle.toFixed(2) + 'deg)';
   const miniImg = !mini.hidden && mini.querySelector('img');
-  if (miniImg && vinylPlaying) miniImg.style.transform = 'rotate(' + (vinylAngle * 0.45).toFixed(2) + 'deg)';
-  const wobble = (Math.sin(now * 0.0052) * 0.45 * (vinylSpeed / 105)).toFixed(2) + 'deg';
+  if (miniImg) {
+    if (vinylPlaying || vinylSpeed > 0.25) miniImg.style.transform = 'rotate(' + (vinylAngle * 0.5).toFixed(2) + 'deg)';
+    else miniImg.style.removeProperty('transform');
+  }
+  const wobble = (Math.sin(now * 0.0055) * 1.25 * (vinylSpeed / 155)).toFixed(2) + 'deg';
   vinylTrack.style.setProperty('--tonearm-wobble', wobble);
   vinylRaf = requestAnimationFrame(stepVinyl);
 }
@@ -68,7 +71,7 @@ function updateVinyl(track, audio) {
     playing = true;
   }
 
-  const angle = (-28 + progress * 17).toFixed(1) + 'deg';
+  const angle = (-28 + progress * 22).toFixed(1) + 'deg';
   if (activeTrack.style.getPropertyValue('--tonearm-angle') !== angle) {
     activeTrack.style.setProperty('--tonearm-angle', angle);
   }
