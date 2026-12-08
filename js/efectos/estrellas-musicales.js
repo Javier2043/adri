@@ -6,7 +6,9 @@
   for (let i = 0; i < 5; i++) {
     const path = document.createElement('span');
     const star = document.createElement('i');
-    path.append(star);
+    const halo = document.createElement('span');
+    halo.className = 'music-star-halo';
+    path.append(halo, star);
     path.classList.toggle('visible', i < 3);
     path.style.setProperty('--drift-duration', (8 + Math.random() * 6) + 's');
     path.style.setProperty('--drift-delay', (-Math.random() * 8) + 's');
@@ -71,12 +73,12 @@
     lastPulse = now;
     for (const path of stars) {
       if (!path.classList.contains('visible')) continue;
-      path.firstElementChild.animate([
-        {opacity: .46, transform: 'scale(1)'},
-        {opacity: 1, transform: 'scale(1.7)', offset: .16},
-        {opacity: .96, transform: 'scale(1.5)', offset: .4},
-        {opacity: .46, transform: 'scale(1)'}
-      ], {duration: 310, easing: 'linear'});
+      const halo = path.querySelector('.music-star-halo');
+      halo.animate([
+        {opacity: 0},
+        {opacity: .85, offset: .45},
+        {opacity: 0}
+      ], {duration: Math.min(650, (period || 440) * .94), easing: 'ease-in-out'});
     }
   }
   function sample(now) {

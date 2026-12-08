@@ -9,7 +9,7 @@ loadBackground(bgIndex);
 const toggle=document.getElementById('background-music-toggle'),select=document.getElementById('background-music-select'),status=document.getElementById('background-music-status');
 let enabled=true,active=null,blocked=false,bgRequest=0,ytOpen=false,closing=false;
 let cgOpen=false;function occupied(){return ytOpen || cgOpen || !!(active && active.wantsPlay);}
-function refresh(){toggle.textContent=enabled?'♫ Fondo: activado':'♫ Fondo: desactivado';toggle.setAttribute('aria-pressed',String(enabled));const msg=!enabled?'':occupied()?'Fondo en pausa':bg.error?'Error de audio':blocked?'Activa el sonido':'';const detail=!enabled?'':occupied()?'Pausado mientras escuchas una canción':bg.error?'No se ha podido cargar el fondo':blocked?'Pulsa para activar el sonido':'';if(status.textContent!==msg)status.textContent=msg;status.title=detail;status.setAttribute('aria-label',detail);}
+function refresh(){toggle.textContent=enabled?'♫ Fondo: activado':'♫ Fondo: desactivado';toggle.setAttribute('aria-pressed',String(enabled));const msg=!enabled?'':occupied()?'Fondo en pausa':bg.error?'Error de audio':blocked?'Activa el sonido':'';const detail=!enabled?'':occupied()?'Pausado mientras escuchas una canción':bg.error?'No se ha podido cargar el fondo':blocked?'Pulsa para activar el sonido':'';if(status.textContent!==msg)status.textContent=msg;status.title=detail;status.setAttribute('aria-label',detail);document.dispatchEvent(new Event('adri-bg-update'));}
 const fades=new WeakMap(), levels=new WeakMap(), gains=new WeakMap();
 const FADE_MS=1200;
 let soundContext=null;
@@ -39,16 +39,17 @@ let switching=false;
 function retire(audio){fade(audio,0).then(()=>{audio.pause();audio.removeAttribute('src');audio.load();});}
 async function choose(i){if(i===bgIndex&&!switching){select.value=String(i);resumeBg();return;}const req=++bgRequest;switching=true;select.value=String(i);blocked=false;const old=bg, incoming=prepare(i);standby=null;standbyIndex=-1;bg=incoming;bgIndex=i;bgEnding=false;bindBackground(incoming);if(!enabled||occupied()){retire(old);switching=false;prepare(nextIndex());refresh();return;}try{await incoming.play();if(req!==bgRequest||bg!==incoming){retire(old);if(bg!==incoming)retire(incoming);else if(!enabled||occupied())pauseBg();return;}fade(incoming,1);retire(old);}catch{retire(old);if(bg===incoming){blocked=true;refresh();}}finally{if(bg===incoming){switching=false;prepare(nextIndex());refresh();}}}
 toggle.addEventListener('click',()=>{if(enabled&&blocked&&!occupied()){resumeBg();return;}enabled=!enabled;blocked=false;enabled?resumeBg():pauseBg();refresh();});
-select.addEventListener('change',()=>choose(Number(select.value)));
+select.addEventListener('change',()=>{document.dispatchEvent(new Event('adri-bg-pd-close'));choose(Number(select.value));});
 document.querySelectorAll('.postscript-funds [data-background]').forEach(button => {
   button.addEventListener('click', () => {
     close(false);
     enabled = true;
-    choose(Number(button.dataset.background));
+    choose(Number(button.dataset.background));document.dispatchEvent(new CustomEvent('adri-bg-pd-open',{detail:{index:Number(button.dataset.background)}}));
   });
 });
-function nextBackground(){if(!switching&&bgIndex===Number(select.value))choose(nextIndex());}
-function bindBackground(deck){deck.addEventListener('loadedmetadata',()=>{if(deck!==bg)return;const start=bgStarts[bgIndex];if(Number.isFinite(deck.duration)&&deck.duration>start&&Math.abs(deck.currentTime-start)>.5)deck.currentTime=start;});deck.addEventListener('timeupdate',()=>{if(deck!==bg||deck.paused||!enabled||occupied()||switching)return;const end=Math.min(bgEnds[bgIndex],Number.isFinite(deck.duration)?deck.duration:Infinity);if(end-deck.currentTime<=FADE_MS/1000)nextBackground();});deck.addEventListener('ended',()=>{if(deck===bg&&enabled&&!occupied())nextBackground();});deck.addEventListener('error',()=>{if(deck===bg)refresh();});}
+window.adriBgControl={getAudio:()=>bg,isPlaying:()=>enabled&&!occupied()&&!bg.paused&&!bg.ended&&!bg.error,isBlocked:()=>blocked,setEnabled(v){enabled=Boolean(v);blocked=false;enabled?resumeBg():pauseBg();refresh();},choose(i){close(false);enabled=true;choose(i);}};
+function nextBackground(){if(!switching&&bgIndex===Number(select.value)){document.dispatchEvent(new Event('adri-bg-pd-close'));choose(nextIndex());}}
+function bindBackground(deck){for(const ev of ['play','playing','pause','waiting','ended','timeupdate','loadedmetadata','durationchange','seeking','seeked','error'])deck.addEventListener(ev,()=>{if(deck===bg)document.dispatchEvent(new Event('adri-bg-update'));});deck.addEventListener('loadedmetadata',()=>{if(deck!==bg)return;const start=bgStarts[bgIndex];if(Number.isFinite(deck.duration)&&deck.duration>start&&Math.abs(deck.currentTime-start)>.5)deck.currentTime=start;});deck.addEventListener('timeupdate',()=>{if(deck!==bg||deck.paused||!enabled||occupied()||switching)return;const end=Math.min(bgEnds[bgIndex],Number.isFinite(deck.duration)?deck.duration:Infinity);if(end-deck.currentTime<=FADE_MS/1000)nextBackground();});deck.addEventListener('ended',()=>{if(deck===bg&&enabled&&!occupied())nextBackground();});deck.addEventListener('error',()=>{if(deck===bg)refresh();});}
 bindBackground(bg);prepare(nextIndex());
 // Retry in the browser's gesture handler when autoplay needs user interaction.
 function retryBackground(event){

@@ -10,20 +10,21 @@
   width: 1em;
   height: 1em;
   font-size: inherit;
-  opacity: .46;
+  opacity: .38;
 }
-.music-stars i::before,
 .music-stars i::after {
   content: "";
   position: absolute;
 }
-.music-stars i::before {
-  inset: -55%;
-  background: radial-gradient(circle, #ffc14da8, #e59b331c 45%, transparent 70%);
+.music-star-halo {
+  position: absolute;
+  opacity: 0;
+  inset: -45%;
+  background: radial-gradient(circle, #ecd29da8, #d6af6b45 45%, transparent 70%);
 }
 .music-stars i::after {
   inset: 0;
-  background: radial-gradient(circle, #fff8cc 8%, #edb447 44%, #a56723 78%);
+  background: radial-gradient(circle, #ecd9b2 8%, #cba56d 44%, #a17d51 78%);
   clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
 }
 .music-stars > span:first-child { left: max(7px, 1.3vw); top: 31%; }
