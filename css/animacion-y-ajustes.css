@@ -251,3 +251,19 @@ body.song-folding{overflow-anchor:none;}
 @media(max-width:350px){#cover #birthday-countdown .countdown-cell:not(:last-child)::after{right:-4.5px}}
 @keyframes countdown-seconds-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.72;transform:scale(1.045)}}
 @media(prefers-reduced-motion:no-preference){#cd-seconds{display:inline-block;animation:countdown-seconds-pulse 1s ease-in-out infinite}}
+
+.track .record.cover-art{animation:none!important;will-change:transform}
+.vinyl-deck{border-radius:14px;background:linear-gradient(145deg,#fbf3e8,#e6cfb8);border:1px solid #c9a15d88;box-shadow:inset 0 1px 0 #fffc,0 4px 12px #39262a20;transition:box-shadow .35s ease,border-color .35s ease}
+.vinyl-deck::before{content:'';position:absolute;inset:2px;border-radius:50%;border:1px dashed #b58b5155;pointer-events:none;z-index:2}
+.track.fusion-playing .vinyl-deck{border-color:#d5b37acc;box-shadow:inset 0 1px 0 #fffc,0 4px 16px #c9a15d44,0 0 0 1px #d5b37a55}
+.vinyl-sheen{position:absolute;inset:0;border-radius:50%;z-index:4;pointer-events:none;background:conic-gradient(from -32deg,transparent 0deg 22deg,rgba(255,248,232,.26) 44deg,rgba(255,248,232,.05) 68deg,transparent 95deg 195deg,rgba(255,244,220,.2) 222deg,rgba(255,244,220,.04) 248deg,transparent 275deg 360deg);-webkit-mask-image:radial-gradient(circle,transparent 0 27%,#000 28% 100%);mask-image:radial-gradient(circle,transparent 0 27%,#000 28% 100%)}
+.vinyl-led{position:absolute;left:5px;bottom:5px;width:5px;height:5px;border-radius:50%;z-index:5;pointer-events:none;background:#8a6d65;box-shadow:inset 0 1px 1px #0004;transition:background-color .3s ease,box-shadow .3s ease}
+.track.vinyl-engaged .vinyl-led{background:#e5b363;box-shadow:0 0 5px #e5b36399}
+.track.fusion-playing .vinyl-led{background:#ffd47d;box-shadow:0 0 8px 2px #f5b952cc}
+.tonearm .arm-moving{transform-origin:83px 14px;transform:rotate(-42deg) scale(1.04);transition:transform .38s cubic-bezier(.22,.72,.25,1)}
+.track.vinyl-engaged .tonearm .arm-moving{transform:rotate(var(--tonearm-angle,-28deg)) translate(-1px,-2px) scale(1.04)}
+.track.fusion-playing .tonearm .arm-moving{transform:rotate(calc(var(--tonearm-angle,-28deg) + var(--tonearm-wobble,0deg))) translate(0,0) scale(1)}
+.tonearm .arm-shadow-path{transform:translate(2.5px,4px);opacity:.75;transition:transform .38s ease,opacity .38s ease}
+.track.fusion-playing .tonearm .arm-shadow-path{transform:translate(.8px,1.4px);opacity:.95}
+#fusion-mini.is-playing img{border-color:#d5b37a;box-shadow:0 0 12px #d5b37a55}
+@media(prefers-reduced-motion:reduce){.vinyl-deck,.vinyl-led,.tonearm .arm-moving,.tonearm .arm-shadow-path{transition:none!important}}
