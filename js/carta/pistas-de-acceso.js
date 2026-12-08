@@ -20,7 +20,7 @@
 
   function pistaPara(indice, introduccion) {
     const { pasaje, ayuda } = pistas[indice];
-    return { texto: introduccion + ' Pista ' + (indice + 1) + '. ' + ayuda, pasaje };
+    return { texto: introduccion + ' ' + ayuda, pasaje };
   }
 
   function letraSobrante(larga, corta) {
@@ -60,7 +60,7 @@
       return pistaPara(pendiente, 'Ya tienes algunas de las palabras.');
     }
     const hallada = pistas.findIndex(pista => pista.palabra === respuesta);
-    if (hallada >= 0) return 'Has encontrado la palabra de la pista ' + (hallada + 1) + '. Toma una letra de cada pista y júntalas en orden.';
+    if (hallada >= 0) return 'Has encontrado esa palabra. Toma una letra de cada pista y júntalas en orden.';
 
     if (respuesta.length === segundaLlave.length - 1) {
       const falta = letraSobrante(segundaLlave, respuesta);
@@ -81,6 +81,10 @@
   }
 
   window.adriPistasAcceso = {
+    pistaDe(indice) {
+      const pista = pistas[indice];
+      return pista ? { ayuda: pista.ayuda, pasaje: pista.pasaje } : null;
+    },
     comprobar(texto, etapa, intentos) {
       const respuesta = llaveDe(texto);
       const correcta = respuesta === (etapa === 1 ? primeraLlave : segundaLlave);
