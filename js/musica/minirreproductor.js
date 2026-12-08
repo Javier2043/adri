@@ -6,6 +6,23 @@ const dust=document.createElement('div');dust.id='fusion-dust';dust.setAttribute
 for(let i=0;i<7;i++){const star=document.createElement('i');star.textContent=i%3?'·':'✦';star.style.cssText=`left:${(i*37+9)%100}%;top:${(i*23+4)%100}%;font-size:${10+i%4*3}px;animation-delay:-${i%9}s`;dust.append(star);}document.body.prepend(dust);
 const mini=document.createElement('aside');mini.id='fusion-mini';mini.hidden=true;mini.setAttribute('aria-label','Reproductor de canciones');mini.innerHTML='<img decoding="async" alt=""><div id="fusion-mini-info"><span id="fusion-mini-title"></span><span id="fusion-mini-time"></span></div><div class="fusion-transport"><button class="fusion-button" type="button" data-action="prev" aria-label="Canción anterior">‹</button><button class="fusion-button" type="button" data-action="play" aria-label="Pausar o reproducir">Ⅱ</button><button class="fusion-button" type="button" data-action="next" aria-label="Canción siguiente">›</button><button class="fusion-button" type="button" data-action="close" aria-label="Cerrar reproductor">×</button><button class="fusion-button" type="button" data-action="mute" aria-label="Silenciar">♪</button></div><div class="fusion-seek"><input type="range" min="0" max="100" step="0.1" value="0" aria-label="Posición de reproducción"><span class="fusion-message" role="status"></span></div>';document.body.append(mini);
 let current=null;const seek=mini.querySelector("input"),message=mini.querySelector(".fusion-message");let dragging=false;
+const fold = document.createElement('button');
+fold.type = 'button';
+fold.className = 'mini-fold';
+fold.setAttribute('aria-expanded', 'false');
+fold.setAttribute('aria-label', 'Controles del reproductor');
+fold.textContent = '⌃';
+mini.append(fold);
+function toggleMini() {
+  const expanded = mini.classList.toggle('expanded');
+  fold.setAttribute('aria-expanded', String(expanded));
+  fold.textContent = expanded ? '⌄' : '⌃';
+  if (expanded) mini.querySelector('.fusion-seek input').focus({preventScroll:true});
+}
+fold.onclick = toggleMini;
+mini.addEventListener('click', event => {
+  if (matchMedia('(max-width: 640px)').matches && event.target.closest('img,#fusion-mini-info')) toggleMini();
+});
 const miniImg=mini.querySelector('img'),miniTitle=$('#fusion-mini-title'),miniTime=$('#fusion-mini-time'),miniPlay=mini.querySelector('[data-action="play"]'),miniMute=mini.querySelector('[data-action="mute"]');
 const trackAngles = new WeakMap();
 const miniAngles = new WeakMap();

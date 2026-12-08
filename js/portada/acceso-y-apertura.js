@@ -37,7 +37,7 @@ document.getElementById('discover').addEventListener('click',function(){
    if(!earlyDialog.open){earlyCode.value='';earlyError.hidden=true;earlyDialog.showModal();earlyCode.focus();}
    return;
  }
- if(!riddleUnlocked){const dialog=document.getElementById('entry-riddle');if(!dialog.open){dialog.showModal();document.getElementById('secret-answer').focus();}return;}
+ if(!riddleUnlocked){const dialog=document.getElementById('entry-riddle');if(!dialog.open){dialog.showModal();document.getElementById('riddle-title').focus();}return;}
  previewUnlocked=false;riddleUnlocked=false;
  document.getElementById('birthday-lock-notice').hidden=true;
  this.setAttribute('aria-expanded','true');this.disabled=true;

@@ -277,6 +277,29 @@
     return ribbon;
   });
 
+  for (const source of document.querySelectorAll('.track .song-play:not([data-full])')) {
+    const id = source.getAttribute('aria-controls');
+    const pageIndex = pages.findIndex(page => page.querySelector('.letter-transcript [data-song-phrase="' + id + '"], .letter-transcript [data-letter-fragment="' + id + '"]'));
+    if (pageIndex < 0) continue;
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.className = 'phrase-return';
+    link.textContent = 'Volver a esta frase';
+    link.onclick = () => {
+      dialog.showModal();
+      setReading(true);
+      settle(pageIndex);
+      const paragraph = pages[pageIndex].querySelector('[data-song-phrase="' + id + '"]')?.closest('.letter-paragraph')
+        || pages[pageIndex].querySelector('.letter-paragraph [data-letter-fragment="' + id + '"]').closest('.letter-paragraph');
+      paragraph.tabIndex = -1;
+      paragraph.focus({preventScroll:true});
+      paragraph.scrollIntoView({block:'center'});
+      paragraph.classList.add('ink-return');
+      setTimeout(() => paragraph.classList.remove('ink-return'), 3200);
+    };
+    source.closest('.song-inline').after(link);
+  }
+
   function spread() {
     return desktop.matches && !reading && !zoomed;
   }
