@@ -1,4 +1,130 @@
 /* constellation-style */
+#apartado-cursi {
+  margin: 0 auto 36px;
+  text-align: center;
+}
+
+#apartado-cursi > .cursi-toggle {
+  gap: 12px;
+  padding: 10px 19px;
+  border: 1px solid #a47780;
+  background: #39253d;
+  color: #fff1df;
+}
+
+#apartado-cursi > .cursi-toggle:hover {
+  background: #513348;
+}
+
+.cursi-star {
+  color: #f0ca91;
+}
+
+.cursi-toggle::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: 4px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+#apartado-cursi[open] > .cursi-toggle::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.cursi-poem {
+  max-width: 560px;
+  margin: 22px auto 0;
+  padding: clamp(18px, 5vw, 36px);
+  border: 1px solid #d6b9b1;
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 10px 30px #39262a10;
+}
+
+.cursi-poem h2 {
+  margin: 0;
+  color: var(--wine);
+}
+
+.cursi-verses {
+  margin: 16px 0;
+  font: italic 1rem/1.75 var(--type-reading, Georgia, serif);
+}
+
+.cursi-verses span {
+  display: block;
+}
+
+@media (max-width: 430px) {
+  .cursi-verses {
+    text-align: left;
+  }
+
+  .cursi-verses span {
+    padding-left: 1em;
+    text-indent: -1em;
+  }
+}
+
+.cursi-clue {
+  max-width: 36ch;
+  margin: 16px auto;
+  color: var(--muted);
+}
+
+#cursi-key-form {
+  max-width: 390px;
+  margin: 20px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid #d6b9b1;
+}
+
+.cursi-key-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#cursi-key-answer {
+  flex: 1 1 155px;
+  min-width: 0;
+  min-height: 45px;
+  padding: 8px 12px;
+  border: 1px solid #b88994;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: var(--ink);
+  font: inherit;
+}
+
+#cursi-key-answer:focus-visible,
+.cursi-success:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 3px;
+}
+
+.cursi-feedback {
+  margin: 0;
+  color: var(--wine);
+}
+
+.cursi-feedback:not(:empty) {
+  margin-top: 10px;
+}
+
+.cursi-success {
+  margin: 18px 0 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f3e5ee;
+  color: #513348;
+}
+
 #constellation{position:relative;isolation:isolate;overflow:hidden;margin:26px 0 34px;padding:clamp(16px,4vw,36px);border:1px solid #a47780;border-radius:26px;background:radial-gradient(ellipse at 50% 30%,#443047,#1d1728 65%,#17121f);color:#fffaf1;text-align:center;box-shadow:0 12px 35px #39262a29}#constellation [hidden]{display:none!important}#constellation small,#constellation .cg-caption{color:#d9bdc9}#constellation h2,#constellation h3{color:#fff1df}#constellation p{max-width:480px;margin:12px auto}#cg-sky{position:relative;width:min(100%,440px);aspect-ratio:320/260;margin:10px auto;isolation:isolate}#cg-sky svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#cg-heart{fill:#b85b7711;stroke:#e6b2bb;stroke-width:1.6;stroke-dasharray:780;stroke-dashoffset:780;transition:stroke-dashoffset 2.8s ease,fill 2.8s}#constellation.complete #cg-heart{stroke-dashoffset:0;fill:#b85b7730}.cg-star{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border:1px solid #d5b9c94d;border-radius:50%;background:#30243c;color:#b9a2c2;font-size:23px;cursor:pointer;transition:background .4s,box-shadow .4s,color .4s;line-height:1}.cg-star[aria-pressed=true]{color:#ffe0a6;background:#822e46;box-shadow:0 0 24px #ffd6a885}.cg-star:focus-visible,#constellation button:focus-visible{outline:2px solid #fff1df;outline-offset:3px}.cg-star.current{outline:1px solid #ffe0a6;outline-offset:3px}.cg-progress{height:5px;border-radius:20px;background:#ffffff20;overflow:hidden;margin:14px auto;max-width:340px}.cg-progress span{display:block;height:100%;width:0;background:#e6b2bb;transition:width .5s}.cg-letters{display:flex;justify-content:center;gap:6px;margin:16px 0}.cg-letters span{width:32px;height:36px;border:1px solid #ffffff38;border-radius:8px;display:grid;place-items:center;font:20px Georgia;color:#ffe0a6}.cg-panel{padding:18px;border:1px solid #ffffff25;background:#ffffff0b;border-radius:16px;margin:14px auto;max-width:510px;text-align:left}#constellation button:not(.cg-star){font:inherit;cursor:pointer;border:1px solid #d6abb8;border-radius:999px;background:#822e46;color:white;padding:9px 16px;margin:4px;min-height:42px}#constellation button.cg-secondary{background:transparent;color:#fffaf1}#constellation button:disabled{opacity:.55;cursor:default}#constellation input{display:block;width:100%;border:1px solid #d6abb8;border-radius:10px;background:#fffaf1;color:#39262a;padding:12px;font:inherit;margin:10px 0}.cg-feedback{min-height:1.5em;color:#ffe0a6;font-size:14px}.cg-puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:210px;margin:auto}.cg-puzzle button{aspect-ratio:1;border-radius:8px!important;margin:0!important;padding:0!important;font-size:26px!important}.cg-puzzle button.selected{outline:2px solid #ffe0a6}.cg-wordbank{display:flex;flex-wrap:wrap;gap:4px}.cg-wordbank button{border-radius:8px!important}.cg-final{border-top:1px solid #ffffff30;padding-top:20px;margin-top:24px}.cg-final p{font:italic 20px/1.65 Georgia,serif}.cg-spark{animation:cg-twinkle 4s ease-in-out infinite alternate}@keyframes cg-twinkle{to{opacity:.15}}@media(prefers-reduced-motion:reduce){#cg-heart,.cg-progress span,.cg-star{transition:none!important}.cg-spark{animation:none}}
 
 /* javi-final-overrides */

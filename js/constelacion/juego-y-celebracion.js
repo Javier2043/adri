@@ -1,4 +1,34 @@
-(()=>{'use strict';const $=id=>document.getElementById(id),root=$('constellation'),sky=$('cg-sky'),panel=$('cg-panel'),form=$('cg-form'),input=$('cg-answer'),extra=$('cg-extra'),feedback=$('cg-feedback'),hintBtn=$('cg-hint'),hintText=$('cg-hint-text'),nextBtn=$('cg-next');const norm=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');const reduced=matchMedia('(prefers-reduced-motion: reduce)');const coords=[[160,234],[49,128],[72,24],[160,71],[248,24],[271,128]],letters=['G','R','A','C','I','A','S'],titles=['Un recuerdo musical','El mensaje cifrado','Palabras en desorden','El cielo partido','Las dos llaves','La última luz'];const tracks=Array.from(document.querySelectorAll('#playlist .track'));const files={'66IRBm1bKJY':'assets/audio/canciones/se-de-ti.m4a','RDul2PPB2LE':'assets/audio/canciones/especial-bb.mp3','gavOTxXGUJw':'assets/audio/canciones/contigo.m4a','jqDEKHwpOJ0':'assets/audio/canciones/que-bonito-es-querer.mp3','XH9jnG1Ylwc':'assets/audio/canciones/el-principio-de-algo.m4a'};const questions=[{q:'Escucha este fragmento y reconoce a cuál de las ocho canciones pertenece.',a:['tu cancion'],h:'Es la canción de Alfred y Amaia.'},{q:'Cada letra de DBMNB se ha desplazado un lugar hacia delante en el alfabeto (A → B). Descifra la palabra original.',a:['calma'],h:'D vuelve a ser C; utiliza el alfabeto sin Ñ.'},{q:'Coloca las palabras en orden para construir un deseo.',a:['que nunca te falten motivos para sonreir'],h:'Empieza por «Que».'},{q:'Intercambia dos piezas pulsándolas para ordenar el cielo del 1 al 9. Cuando estén ordenadas, se revelará la cuarta letra.',a:[],h:'Lee las filas de izquierda a derecha, de arriba abajo.'},{q:'Une las dos llaves de entrada en el mismo orden, sin separarlas.',a:['refugioabrazo'],h:'Recuerda el poema y el acertijo de la carta.'},{q:'No soy un objeto ni se puede envolver. Puedo nacer de una mirada o de un abrazo y acompañarte mucho tiempo. ¿Qué palabra me describe?',a:['recuerdo','recuerdos'],h:'Es también el nombre de esta constelación.'}];
+(()=>{'use strict';const $=id=>document.getElementById(id),root=$('constellation'),sky=$('cg-sky'),panel=$('cg-panel'),form=$('cg-form'),input=$('cg-answer'),extra=$('cg-extra'),feedback=$('cg-feedback'),hintBtn=$('cg-hint'),hintText=$('cg-hint-text'),nextBtn=$('cg-next');const norm=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');const reduced=matchMedia('(prefers-reduced-motion: reduce)');const coords=[[160,234],[49,128],[72,24],[160,71],[248,24],[271,128]],letters=['G','R','A','C','I','A','S'],titles=['Un recuerdo musical','El mensaje cifrado','Palabras en desorden','El cielo partido','Las dos llaves','La última luz'];const tracks=Array.from(document.querySelectorAll('#playlist .track'));const files={'66IRBm1bKJY':'assets/audio/canciones/se-de-ti.m4a','RDul2PPB2LE':'assets/audio/canciones/especial-bb.mp3','gavOTxXGUJw':'assets/audio/canciones/contigo.m4a','jqDEKHwpOJ0':'assets/audio/canciones/que-bonito-es-querer.mp3','XH9jnG1Ylwc':'assets/audio/canciones/el-principio-de-algo.m4a'};const questions=[{q:'Escucha este fragmento y reconoce a cuál de las ocho canciones pertenece.',a:['tu cancion'],h:'Es la canción de Alfred y Amaia.'},{q:'Cada letra de DBMNB se ha desplazado un lugar hacia delante en el alfabeto (A → B). Descifra la palabra original.',a:['calma'],h:'D vuelve a ser C; utiliza el alfabeto sin Ñ.'},{q:'Coloca las palabras en orden para construir un deseo.',a:['que nunca te falten motivos para sonreir'],h:'Empieza por «Que».'},{q:'Intercambia dos piezas pulsándolas para ordenar el cielo del 1 al 9. Cuando estén ordenadas, se revelará la cuarta letra.',a:[],h:'Lee las filas de izquierda a derecha, de arriba abajo.'},{q:'Escribe juntas la primera llave que encontraste en el poema y la llave con la que abriste el sobre. Empieza por la del poema.',a:['refugioabrazo'],h:'Recuerda el poema y el acertijo de la carta.'},{q:'No soy un objeto ni se puede envolver. Puedo nacer de una mirada o de un abrazo y acompañarte mucho tiempo. ¿Qué palabra me describe?',a:['recuerdo','recuerdos'],h:'Es también el nombre de esta constelación.'}];
+
+const cursi = $('apartado-cursi');
+const keyForm = $('cursi-key-form');
+const keyAnswer = $('cursi-key-answer');
+const keyFeedback = $('cursi-key-feedback');
+const keySuccess = $('cursi-key-success');
+let keyAttempts = 0;
+
+keyForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const result = window.adriPistasAcceso.comprobar(keyAnswer.value, 1, ++keyAttempts);
+
+  if (!result.correcta) {
+    keyFeedback.textContent = result.pista;
+    return;
+  }
+
+  keyForm.hidden = true;
+  keySuccess.hidden = false;
+  root.hidden = false;
+  keySuccess.focus();
+});
+
+cursi.addEventListener('toggle', () => {
+  if (cursi.open) return;
+  stopClip();
+  if (partyActive) partyAudio?.pause();
+  partyUnlock();
+});
+
 const lastStar=questions.length-1;
 const finalRiddle={
   title:'Un gesto sin palabras',

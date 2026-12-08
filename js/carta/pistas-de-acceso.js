@@ -31,7 +31,7 @@
   }
 
   function primeraPista(respuesta, intentos) {
-    if (respuesta === segundaLlave) return 'Esa palabra pertenece a la segunda llave. Para esta, usa las siete líneas del poema.';
+    if (respuesta === segundaLlave) return 'Esa es la llave de la carta. Busca otra palabra en las siete líneas del poema.';
     if (respuesta.length !== primeraLlave.length) return 'La primera llave tiene siete letras. Toma la inicial de cada verso, de arriba abajo.';
     const diferencia = [...primeraLlave].findIndex((letra, i) => letra !== respuesta[i]);
     if (intentos > 1) return 'Vuelve a mirar el comienzo del verso ' + (diferencia + 1) + ' y léelo junto a las otras iniciales.';
@@ -40,7 +40,7 @@
 
   function segundaPista(texto, respuesta, intentos) {
     if (!respuesta) return 'Busca seis palabras en la primera página de la carta. De cada una saldrá una letra.';
-    if (respuesta === primeraLlave) return 'Esa es la primera llave. Aplica la idea de las iniciales a las palabras de la carta y acuérdate de la excepción de la pista 5.';
+    if (respuesta === primeraLlave) return 'Busca la llave de la carta. Toma las iniciales de las palabras que encuentres y recuerda la excepción de la pista 5.';
     if (respuesta === pistas.map(pista => pista.palabra[0]).join('')) {
       return pistaPara(4, 'Las iniciales encajan en el orden correcto. Solo debes cambiar cómo sacas la quinta letra.');
     }
