@@ -6,7 +6,7 @@
   const pages = [...viewport.querySelectorAll('.letter-page')];
   if (!pages.length) return;
   const images = pages.map(page => page.querySelector('img'));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = { matches: false };
   const desktop = matchMedia('(min-width: 760px)');
   const zoomButton = document.getElementById('letter-zoom');
   const modeButton = document.getElementById('letter-mode');
@@ -102,6 +102,126 @@
     target.append(notes);
   }
 
+  const songFragments = {
+    'fragment-player-7-1': {
+      phrases: ['sé que en ti puedo encontrar, esa voz que me abriga si el tiempo va mal, todo es perfecto si estás.'],
+      boxes: [{ page: 1, top: 33.7, height: 1.85, left: 16.5, width: 71.5 }, { page: 1, top: 35.5, height: 1.85, left: 10.5, width: 24.5 }]
+    },
+    'fragment-player-1-1': {
+      phrases: ['Conozco tu historia, tu amor, tu forma de ser, cuando te conocí supe que no te iba a olvidar, hay miles de millones y te sé reconocer.'],
+      boxes: [{ page: 1, top: 35.5, height: 1.85, left: 34.8, width: 53.5 }, { page: 1, top: 37.3, height: 3.7, left: 10.5, width: 77.5 }]
+    },
+    'fragment-player-8-1': {
+      phrases: ['quiero pasar los días contigo, quiero casarme contigo, viajar el mundo contigo, poco más yo puedo pedir.'],
+      boxes: [{ page: 1, top: 79.3, height: 1.8, left: 55.5, width: 32.5 }, { page: 1, top: 81.1, height: 1.9, left: 10.5, width: 71.0 }]
+    },
+    'fragment-player-2-1': {
+      phrases: ['Todos tenemos una persona que deja marca casi sin ganas, y que solamente con una muestra de cariño cambian tu forma de ver el mundo.'],
+      boxes: [{ page: 2, top: 7.5, height: 1.65, left: 28.5, width: 56.5 }, { page: 2, top: 9.15, height: 1.75, left: 10.5, width: 67.5 }]
+    },
+    'fragment-player-2-4': {
+      phrases: ['Gracias por hacerme brillar, porque al lado tuyo todo en la vida mejora.'],
+      boxes: [{ page: 2, top: 32.8, height: 1.75, left: 50.0, width: 38.5 }, { page: 2, top: 34.55, height: 1.7, left: 10.5, width: 31.0 }]
+    },
+    'fragment-player-7-2': {
+      phrases: ['siento que bailó por primera vez, eres el arte que endulza mi piel.'],
+      boxes: [{ page: 2, top: 39.6, height: 1.75, left: 17.5, width: 59.5 }]
+    },
+    'fragment-player-3-2': {
+      phrases: ['No sé por dónde empezar a olvidar a alguien, no sé cómo terminar de querer a alguien.'],
+      boxes: [{ page: 2, top: 59.85, height: 1.65, left: 50.5, width: 32.5 }, { page: 2, top: 61.55, height: 1.65, left: 10.5, width: 45.0 }]
+    },
+    'fragment-player-2-2': {
+      phrases: ['Hoy en día me paro en frente del espejo, y sigo viendo tus ojos cada vez que miro a los míos, estaré aquí si necesitas que te quieran, cuando te fallen tus brazos recuerda que están los míos.'],
+      boxes: [{ page: 2, top: 63.25, height: 1.65, left: 65.5, width: 21.5 }, { page: 2, top: 65.0, height: 1.65, left: 10.5, width: 76.5 }, { page: 2, top: 66.7, height: 1.65, left: 10.5, width: 72.5 }]
+    },
+    'fragment-player-4-1': {
+      phrases: ['Contigo bailaré aunque me tropiece, aunque se me pase el tiempo hasta no saber lo que digo', 'conmigo llora si te apetece, cuenta tus estupideces. Adri, soy todo oídos.'],
+      boxes: [{ page: 2, top: 71.75, height: 1.65, left: 18.5, width: 67.5 }, { page: 2, top: 73.45, height: 1.65, left: 10.5, width: 20.5 }, { page: 2, top: 73.45, height: 1.65, left: 59.5, width: 28.0 }, { page: 2, top: 75.15, height: 1.65, left: 10.5, width: 40.5 }]
+    },
+    'fragment-player-2-3': {
+      phrases: ['Y si un día tienes ganas de hablar conmigo, por favor, nunca te escondas, la vida da vueltas y vueltas, y vueltas como una rotonda, confío en la suerte, el destino y que hay algo ahí arriba que tiene memoria.'],
+      boxes: [{ page: 2, top: 78.5, height: 1.65, left: 33.2, width: 54.5 }, { page: 2, top: 80.25, height: 1.65, left: 10.5, width: 77.0 }, { page: 2, top: 81.95, height: 1.65, left: 10.5, width: 49.0 }]
+    },
+    'fragment-player-5-1': {
+      phrases: ['tiene un cañón de alegría disparando en los ojos. Y todo aquel que le mira se llena de amor. Es el ángel de la guarda para los demonios, juro que no exagero, todo es corazón. Tiene la vida más vida si la tienes cerca. Es el paraguas, no te baila el agua sin más. Tiene la risa que alivia todos los problemas, es esa palabra que escucha cada suspirar. Es una vela encendida porque si hay un día en la oscuridad, vierte un ratito en la herida, por eso es mi amigo para bien y mal.'],
+      boxes: [{ page: 3, top: 23.45, height: 1.75, left: 39.5, width: 42.0 }, { page: 3, top: 25.25, height: 10.65, left: 10.5, width: 78.0 }]
+    },
+    'fragment-player-5-2': {
+      phrases: ['que bonito es saber que siempre estás ahí, quiero que sepas que voy a cuidar de ti, qué bonito es querer y poder confiar. Afortunado yo por tener tu amistad.'],
+      boxes: [{ page: 3, top: 36.8, height: 1.75, left: 21.5, width: 65.5 }, { page: 3, top: 38.6, height: 1.75, left: 10.5, width: 74.0 }, { page: 3, top: 40.45, height: 1.65, left: 10.5, width: 9.0 }]
+    },
+    'fragment-player-6-1': {
+      phrases: ['siempre que te veo solo pienso Joder. Que te diría de todo, de todo y no digo nada. Que se ha quedado un buen día, ya ves tú qué chorrada. Si no tengo el valor para soltarlo a la cara. ¿Cómo te explico yo a ti?'],
+      boxes: [{ page: 3, top: 78.3, height: 1.75, left: 22.5, width: 65.0 }, { page: 3, top: 80.1, height: 1.7, left: 10.5, width: 77.5 }, { page: 3, top: 81.85, height: 1.7, left: 10.5, width: 49.0 }]
+    },
+    'fragment-player-6-5': {
+      phrases: ['Que solo intento decir que por ti, de repente. La cabeza me va a más de doscientos veinte. Y solo hablo de ti, me lo dice la gente. Y no lo puedo evitar. Que solo intento explicar, si no lo has entendido.', 'Que me muero por ti desde que te he conocido.', 'Y no te puedo engañar, ya no tiene remedio. No me gustas, que no. Que no me encantas, te quiero'],
+      boxes: [
+        { page: 3, top: 81.85, height: 1.7, left: 60.0, width: 28.0 },
+        { page: 3, top: 83.6, height: 3.4, left: 10.5, width: 77.5 },
+        { page: 4, top: 5.65, height: 1.75, left: 10.5, width: 41.2 },
+        { page: 4, top: 9.35, height: 1.7, left: 40.6, width: 45.5 },
+        { page: 4, top: 11.3, height: 1.7, left: 10.5, width: 48.5 }
+      ]
+    },
+    'fragment-player-6-2': {
+      phrases: ['Solo puedo dormir cuando duermo contigo.'],
+      boxes: [{ page: 4, top: 5.65, height: 1.75, left: 52.0, width: 35.5 }, { page: 4, top: 7.5, height: 1.7, left: 10.5, width: 8.2 }]
+    },
+    'fragment-player-6-4': {
+      phrases: ['Y solo quiero gritar. Que no me gustas, me encantas.'],
+      boxes: [{ page: 4, top: 7.5, height: 1.7, left: 18.8, width: 48.5 }]
+    },
+    'fragment-player-6-3': {
+      phrases: ['Ten cuidado, cariño, tienes magia en los ojos.'],
+      boxes: [{ page: 4, top: 7.5, height: 1.7, left: 67.5, width: 12.5 }, { page: 4, top: 9.35, height: 1.7, left: 10.5, width: 30.0 }]
+    }
+  };
+
+  function appendParagraphText(target, texto) {
+    const matches = [];
+    for (const [id, data] of Object.entries(songFragments)) {
+      for (const phrase of data.phrases) {
+        let pos = 0;
+        while ((pos = texto.indexOf(phrase, pos)) !== -1) {
+          matches.push({ start: pos, end: pos + phrase.length, id, phrase });
+          pos += phrase.length;
+        }
+      }
+    }
+    matches.sort((a, b) => a.start - b.start);
+    let cursor = 0;
+    for (const m of matches) {
+      if (m.start < cursor) continue;
+      if (m.start > cursor) target.append(document.createTextNode(texto.slice(cursor, m.start)));
+      const span = document.createElement('span');
+      span.className = 'letter-song-phrase';
+      span.dataset.songPhrase = m.id;
+      span.textContent = m.phrase;
+      target.append(span);
+      cursor = m.end;
+    }
+    if (cursor < texto.length) target.append(document.createTextNode(texto.slice(cursor)));
+  }
+
+  function mountManuscriptMarks(pageEl, pageNumber) {
+    for (const [id, data] of Object.entries(songFragments)) {
+      for (const box of data.boxes) {
+        if (box.page !== pageNumber) continue;
+        const mark = document.createElement('span');
+        mark.className = 'letter-manuscript-mark';
+        mark.dataset.songPhrase = id;
+        mark.setAttribute('aria-hidden', 'true');
+        mark.style.setProperty('--mark-top', box.top + '%');
+        mark.style.setProperty('--mark-height', box.height + '%');
+        mark.style.setProperty('--mark-left', box.left + '%');
+        mark.style.setProperty('--mark-width', box.width + '%');
+        pageEl.append(mark);
+      }
+    }
+  }
+
   const ribbons = pages.slice(1).map((page, offset) => {
     const pageNumber = offset + 1;
     const ribbon = document.createElement('button');
@@ -117,6 +237,7 @@
       updateControls();
     });
     page.append(ribbon);
+    mountManuscriptMarks(page, pageNumber);
     if (!hasTranscript) return ribbon;
 
     const transcript = document.createElement('div');
@@ -124,7 +245,7 @@
     for (const paragraph of content[offset]) {
       const text = document.createElement('p');
       text.className = 'letter-paragraph';
-      text.textContent = paragraph.texto;
+      appendParagraphText(text, paragraph.texto);
       if (paragraph.firma) text.append(makeHeart());
       appendNotes(text, paragraph.pistas);
       transcript.append(text);

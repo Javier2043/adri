@@ -65,10 +65,10 @@
 .finale-ink .ink-word{display:inline-block;white-space:nowrap}
 #revealed .signature .ink-char{transition:opacity 180ms ease,clip-path 210ms cubic-bezier(.25,.55,.35,1);clip-path:inset(0 100% 0 0)}
 #revealed .signature .ink-char.ink-visible{clip-path:inset(0 -20% 0 -12%)}
-@media(prefers-reduced-motion:reduce){.finale-ink .ink-char{transition:none!important;opacity:1!important;clip-path:none!important}}
+
 
 .track .phrase-final{transition:background-color .65s ease-in-out,box-shadow .65s ease-in-out,color .65s ease-in-out,border-color .65s ease-in-out;}
-@media(prefers-reduced-motion:reduce){.track .phrase-final{transition:none!important}}
+
 
 /* matching-backgrounds */
 /* Match the sticky header to the card's original paper finish. */

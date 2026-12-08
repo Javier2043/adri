@@ -67,7 +67,7 @@ function animarSobre(cover, panel) {
   }
 
   dispatch('adri-envelope-begin');
-  if (reduced.matches || !paper.getAnimations || !paper.animate) {
+  if (!paper.getAnimations || !paper.animate) {
     dispatch('adri-wax-open');
     reveal();
     return;
@@ -90,7 +90,6 @@ function animarSobre(cover, panel) {
         releasePaper = flexionarPapel(paper, extraction);
       }, paperDelay));
       await extraction.finished;
-      if (reduced.matches) return;
 
       const origins = paperHeadings.map(element => ({
         rect: element.getBoundingClientRect(),

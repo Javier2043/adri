@@ -22,8 +22,11 @@
     const playing = Boolean(audio?.adriPlaying());
     player.hidden = !dialog.open || !audio;
     play.textContent = playing ? 'Pausar' : 'Reproducir';
-    dialog.querySelectorAll('[data-letter-fragment]').forEach(note => {
+    dialog.querySelectorAll('.letter-note[data-letter-fragment]').forEach(note => {
       note.setAttribute('aria-pressed', String(playing && note.dataset.letterFragment === fragment));
+    });
+    dialog.querySelectorAll('[data-song-phrase]').forEach(el => {
+      el.classList.toggle('is-song-active', playing && el.dataset.songPhrase === fragment);
     });
   }
 
@@ -60,7 +63,7 @@
   }
 
   dialog.addEventListener('click', event => {
-    const note = event.target.closest('[data-letter-fragment]');
+    const note = event.target.closest('.letter-note[data-letter-fragment]');
     if (!note) return;
     requestedBy = note;
     useFragment(note.dataset.letterFragment);

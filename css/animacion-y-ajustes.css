@@ -250,7 +250,7 @@ body.song-folding{overflow-anchor:none;}
 #cover #birthday-countdown .countdown-cell:not(:last-child)::after{content:'';position:absolute;right:-6.5px;top:50%;width:3px;height:3px;border-radius:50%;background:#c9a15d;opacity:.8;transform:translateY(-50%);pointer-events:none}
 @media(max-width:350px){#cover #birthday-countdown .countdown-cell:not(:last-child)::after{right:-4.5px}}
 @keyframes countdown-seconds-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.72;transform:scale(1.045)}}
-@media(prefers-reduced-motion:no-preference){#cd-seconds{display:inline-block;animation:countdown-seconds-pulse 1s ease-in-out infinite}}
+#cd-seconds{display:inline-block;animation:countdown-seconds-pulse 1s ease-in-out infinite}
 
 .track .record.cover-art{animation:none!important;will-change:transform}
 .vinyl-deck{padding:6px;border-radius:16px;background:linear-gradient(145deg,#fffcf6,#f1e2cf);border:1px solid #d5b37aaa;box-shadow:inset 0 1px 0 #fff,0 4px 12px #5d303b14;transition:box-shadow .45s ease,border-color .45s ease}
@@ -269,3 +269,10 @@ body.song-folding{overflow-anchor:none;}
 .track.fusion-playing .tonearm .arm-shadow-path{transform:translate(1px,1.6px);opacity:.72}
 #fusion-mini.is-playing img{border-radius:50%;border-color:#d5b37a;box-shadow:0 0 12px #d5b37a66}
 @media(max-width:480px){.vinyl-deck{padding:5px;border-radius:13px}.vinyl-deck::before{inset:2.5px}.vinyl-sheen{inset:5px}.vinyl-led{left:5px;bottom:5px;width:5px;height:5px}}
+
+#quick-nav-tools{position:fixed;left:max(8px,calc((100vw - 440px)/2));bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:19;display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:linear-gradient(145deg,rgba(255,251,244,.82),rgba(236,211,213,.58));-webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);border:1px solid rgba(255,255,255,.82);box-shadow:0 6px 22px #49233120,inset 0 1px 1px #fff,inset 0 -1px 1px #b58b5130;transition:bottom .35s cubic-bezier(.22,.7,.25,1)}
+body.fusion-mini-open #quick-nav-tools{bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--song-bar-height,110px))}
+#quick-nav-tools button{min-height:30px;padding:4px 10px;border-radius:999px;font:600 10.5px/1.2 var(--type-ui,system-ui,sans-serif);color:var(--wine);border:1px solid #fff9;background:rgba(255,250,241,.54);box-shadow:inset 0 1px 1px #fff9;cursor:pointer;white-space:nowrap}
+#quick-nav-tools button:hover{background:#fffaf1}
+#quick-nav-tools button:focus-visible{outline:2px solid #822e46;outline-offset:2px}
+@media(max-width:480px){#quick-nav-tools{left:6px;padding:3px;gap:3px}#quick-nav-tools button{padding:4px 8px;font-size:10px}}
