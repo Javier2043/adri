@@ -7,7 +7,7 @@ let bgIndex=4,bgEnding=false;
 function loadBackground(i){bgIndex=i;bgEnding=false;const start=bgStarts[i];bg.src=files[i]+'#t='+start;bg.load();}
 loadBackground(bgIndex);
 const toggle=document.getElementById('background-music-toggle'),select=document.getElementById('background-music-select'),status=document.getElementById('background-music-status');
-let enabled=true,active=null,blocked=false,bgRequest=0,ytOpen=false;
+let enabled=true,active=null,blocked=false,bgRequest=0,ytOpen=false,closing=false;
 let cgOpen=false;function occupied(){return ytOpen || cgOpen || !!(active && active.wantsPlay);}
 function refresh(){toggle.textContent=enabled?'♫ Fondo: activado':'♫ Fondo: desactivado';toggle.setAttribute('aria-pressed',String(enabled));const msg=!enabled?'':occupied()?'Fondo en pausa':bg.error?'Error de audio':blocked?'Activa el sonido':'';const detail=!enabled?'':occupied()?'Pausado mientras escuchas una canción':bg.error?'No se ha podido cargar el fondo':blocked?'Pulsa para activar el sonido':'';if(status.textContent!==msg)status.textContent=msg;status.title=detail;status.setAttribute('aria-label',detail);}
 const fades=new WeakMap(), levels=new WeakMap(), gains=new WeakMap();
@@ -32,7 +32,7 @@ function fade(audio,target,duration=FADE_MS){const prior=fades.get(audio);if(pri
   f.frame=requestAnimationFrame(step);
 }return f.promise;}
 function pauseBg(){const req=++bgRequest,deck=bg;fade(deck,0).then(ok=>{if(ok&&req===bgRequest&&deck===bg)deck.pause();});refresh();}
-function resumeBg(){if(!enabled||occupied()){pauseBg();return;}if(bg.currentTime>=bgEnds[bgIndex]){nextBackground();return;}const req=++bgRequest;bgEnding=false;bg.muted=false;if(bg.paused)setLevel(bg,0);bg.play().then(()=>{if(req===bgRequest){blocked=false;fade(bg,1);refresh();}}).catch(()=>{if(req===bgRequest){blocked=true;refresh();}});}
+function resumeBg(){if(closing)return;if(!enabled||occupied()){pauseBg();return;}if(bg.currentTime>=bgEnds[bgIndex]){nextBackground();return;}const req=++bgRequest;bgEnding=false;bg.muted=false;if(bg.paused)setLevel(bg,0);bg.play().then(()=>{if(req===bgRequest){blocked=false;fade(bg,1);refresh();}}).catch(()=>{if(req===bgRequest){blocked=true;refresh();}});}
 function nextIndex(){return bgOrder[(bgOrder.indexOf(bgIndex)+1)%bgOrder.length];}
 function prepare(i){if(standby&&standbyIndex===i)return standby;if(standby){standby.pause();standby.removeAttribute('src');standby.load();}standby=new Audio();standby.preload='auto';setLevel(standby,0);standbyIndex=i;standby.src=files[i]+'#t='+bgStarts[i];standby.addEventListener('loadedmetadata',()=>{if(Number.isFinite(standby?.duration)&&standbyIndex===i&&standby.duration>bgStarts[i])standby.currentTime=bgStarts[i];},{once:true});return standby;}
 let switching=false;
@@ -65,7 +65,7 @@ let limit=finish,clipFinished=false;
 audio.adriPlaying=()=>active===state&&state.wantsPlay&&!audio.ended;
 audio.adriSeek=position=>{if(active!==state)return;limit=Infinity;clipFinished=false;state.ending=false;audio.currentTime=position;if(state.wantsPlay&&!audio.paused)fade(audio,1);};
 audio.adriPlay=()=>{if(active!==state)return Promise.resolve();cancelFade(audio);if(clipFinished||audio.currentTime>=limit){limit=Infinity;clipFinished=false;}if(audio.ended){limit=Infinity;audio.currentTime=0;}state.wantsPlay=true;state.ending=false;audio.muted=false;if(!audio.paused){pauseBg();flushOutgoing();fade(audio,1);return Promise.resolve();}return audio.play().catch(err=>{if(active===state){state.wantsPlay=false;resumeBg();}throw err;});};
-function stop(){if(active!==state||(!audio.paused&&!audio.ended&&!audio.error))return;flushOutgoing();cancelFade(audio);setLevel(audio,0);state.wantsPlay=false;resumeBg();}
+function stop(){if(active!==state||(!audio.paused&&!audio.ended&&!audio.error))return;flushOutgoing();cancelFade(audio);setLevel(audio,0);state.wantsPlay=false;if(!closing)resumeBg();}
 audio.adriPause=()=>{if(active!==state)return;state.wantsPlay=false;resumeBg();fade(audio,0).then(ok=>{if(ok&&!state.wantsPlay)audio.pause();});};
 audio.addEventListener('play',()=>{if(active!==state)return;state.wantsPlay=true;state.ending=false;if(clipFinished||audio.currentTime>=limit){limit=Infinity;clipFinished=false;}});audio.addEventListener('playing',()=>{if(active!==state||!state.wantsPlay)return;flushOutgoing();pauseBg();if(!state.ending)fade(audio,1);});audio.addEventListener('timeupdate',()=>{
  if(active!==state||audio.paused||audio.seeking||!state.wantsPlay)return;
@@ -81,5 +81,12 @@ document.querySelectorAll('.song-play').forEach(button=>{button.addEventListener
 const revealed=document.getElementById('revealed');if(revealed)new MutationObserver(()=>{if(revealed.hidden)close();}).observe(revealed,{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('cg-audio-open',()=>{cgOpen=true;close(false);pauseBg();});document.addEventListener('cg-audio-close',()=>{cgOpen=false;resumeBg();});document.addEventListener('yt-modal-open',()=>{ytOpen=true;close(false);pauseBg(true);});
 document.addEventListener('yt-modal-close',()=>{ytOpen=false;resumeBg();});
+function silenceAll(){closing=true;++bgRequest;cancelFade(bg);setLevel(bg,0);bg.pause();if(standby){cancelFade(standby);standby.pause();}if(active){active.wantsPlay=false;cancelFade(active.audio);setLevel(active.audio,0);active.audio.pause();}if(outgoing){cancelFade(outgoing);outgoing.pause();}document.querySelectorAll('audio').forEach(a=>{try{a.pause();}catch{}});try{if(soundContext&&soundContext.state==='running')soundContext.suspend().catch(()=>{});}catch{}}
+function wakeAudio(){closing=false;try{if(soundContext&&soundContext.state==='suspended')soundContext.resume().catch(()=>{});}catch{}if(enabled&&!occupied()&&bg.paused)resumeBg();}
+window.addEventListener('pagehide',silenceAll,true);
+window.addEventListener('beforeunload',silenceAll,true);
+window.addEventListener('unload',silenceAll,true);
+window.addEventListener('pageshow',e=>{if(e.persisted)wakeAudio();else closing=false;},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silenceAll();else wakeAudio();},true);
 refresh();resumeBg();
 })();
