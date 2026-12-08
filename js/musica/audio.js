@@ -16,7 +16,7 @@ let soundContext=null;
 levels.set(bg,0);
 function unlockSound(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!soundContext)soundContext=new AC();if(soundContext.state!=='running')soundContext.resume().then(()=>{gainFor(bg);}).catch(()=>{});else gainFor(bg);}catch{}}
 for(const type of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(type,unlockSound,{capture:true,passive:true});
-function gainFor(audio){if(gains.has(audio))return gains.get(audio);if(!soundContext||soundContext.state!=='running')return null;try{const node=soundContext.createGain();node.gain.value=levels.get(audio)??audio.volume;const source=soundContext.createMediaElementSource(audio);source.connect(node);node.connect(soundContext.destination);audio.volume=1;gains.set(audio,node);return node;}catch{return null;}}
+function gainFor(audio){if(gains.has(audio))return gains.get(audio);if(!soundContext||soundContext.state!=='running')return null;try{const node=soundContext.createGain();node.gain.value=levels.get(audio)??audio.volume;const source=soundContext.createMediaElementSource(audio);source.connect(node);node.connect(soundContext.destination);audio.volume=1;gains.set(audio,node);window.adriEstrellas?.conectar(audio,node);return node;}catch{return null;}}
 function setLevel(audio,value){value=Math.max(0,Math.min(1,value));levels.set(audio,value);const node=gainFor(audio);if(node){const now=soundContext.currentTime;node.gain.cancelScheduledValues(now);node.gain.setValueAtTime(value,now);}else audio.volume=value;}
 window.adriSetLevel=setLevel;
 window.adriFade=fade;
