@@ -261,12 +261,11 @@ body.song-folding{overflow-anchor:none;}
 .vinyl-led{position:absolute;left:6px;bottom:6px;width:6px;height:6px;border-radius:50%;z-index:5;pointer-events:none;background:#cdb9ab;border:1px solid #b58b5166;box-shadow:inset 0 1px 1px #0002;transition:background-color .4s ease,box-shadow .4s ease}
 .track.vinyl-engaged .vinyl-led{background:#d5a356;box-shadow:0 0 5px #d5a35688}
 .track.fusion-playing .vinyl-led{background:#f0be59;box-shadow:0 0 8px 2px #e5af49cc}
-.tonearm .arm-moving{transform-origin:85px 14px;transform:rotate(-44deg) translate(-1px,-2px) scale(1.04);transition:transform .78s cubic-bezier(.22,.8,.25,1)}
+.tonearm .arm-moving{transform-origin:85px 14px;transform:rotate(-44deg) translate(-1px,-2px) scale(1.04);transition:transform .78s cubic-bezier(.22,.8,.25,1)!important}
 .tonearm .arm-wobble{transform-origin:85px 14px;transform:rotate(var(--tonearm-wobble,0deg))}
 .track.vinyl-engaged .tonearm .arm-moving{transform:rotate(-34deg) translate(-1px,-2px) scale(1.04)}
 .track.fusion-playing .tonearm .arm-moving{transform:rotate(-26deg) translate(0,0) scale(1)}
-.tonearm .arm-shadow-path{transform:translate(3px,4.5px);opacity:.45;transition:transform .72s ease,opacity .72s ease}
+.tonearm .arm-shadow-path{transform:translate(3px,4.5px);opacity:.45;transition:transform .72s ease,opacity .72s ease!important}
 .track.fusion-playing .tonearm .arm-shadow-path{transform:translate(1px,1.6px);opacity:.72}
 #fusion-mini.is-playing img{border-radius:50%;border-color:#d5b37a;box-shadow:0 0 12px #d5b37a66}
 @media(max-width:480px){.vinyl-deck{padding:5px;border-radius:13px}.vinyl-deck::before{inset:2.5px}.vinyl-sheen{inset:5px}.vinyl-led{left:5px;bottom:5px;width:5px;height:5px}}
-@media(prefers-reduced-motion:reduce){.vinyl-deck,.vinyl-deck::before,.vinyl-led,.tonearm .arm-moving,.tonearm .arm-shadow-path{transition:none!important}}

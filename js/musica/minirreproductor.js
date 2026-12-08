@@ -6,7 +6,6 @@ const dust=document.createElement('div');dust.id='fusion-dust';dust.setAttribute
 for(let i=0;i<7;i++){const star=document.createElement('i');star.textContent=i%3?'·':'✦';star.style.cssText=`left:${(i*37+9)%100}%;top:${(i*23+4)%100}%;font-size:${10+i%4*3}px;animation-delay:-${i%9}s`;dust.append(star);}document.body.prepend(dust);
 const mini=document.createElement('aside');mini.id='fusion-mini';mini.hidden=true;mini.setAttribute('aria-label','Reproductor de canciones');mini.innerHTML='<img decoding="async" alt=""><div id="fusion-mini-info"><span id="fusion-mini-title"></span><span id="fusion-mini-time"></span></div><div class="fusion-transport"><button class="fusion-button" type="button" data-action="prev" aria-label="Canción anterior">‹</button><button class="fusion-button" type="button" data-action="play" aria-label="Pausar o reproducir">Ⅱ</button><button class="fusion-button" type="button" data-action="next" aria-label="Canción siguiente">›</button><button class="fusion-button" type="button" data-action="close" aria-label="Cerrar reproductor">×</button><button class="fusion-button" type="button" data-action="mute" aria-label="Silenciar">♪</button></div><div class="fusion-seek"><input type="range" min="0" max="100" step="0.1" value="0" aria-label="Posición de reproducción"><span class="fusion-message" role="status"></span></div>';document.body.append(mini);
 let current=null;const seek=mini.querySelector("input"),message=mini.querySelector(".fusion-message");let dragging=false;
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const trackAngles = new WeakMap();
 const coastingTracks = new Map();
 let vinylTrack = null, ytTrack = null, vinylPlaying = false, vinylAngle = 0, vinylSpeed = 0, vinylSweep = 0, vinylTargetSweep = 0, vinylRaf = 0, vinylLast = 0;
@@ -19,11 +18,6 @@ function applyDiscAngle(track, angle) {
 
 function stepVinyl(now) {
   vinylRaf = 0;
-  if (reducedMotion.matches) {
-    vinylSpeed = 0;
-    coastingTracks.clear();
-    return;
-  }
   const dt = Math.min(0.05, Math.max(0, (now - vinylLast) / 1000));
   vinylLast = now;
 
@@ -68,7 +62,7 @@ function stepVinyl(now) {
 }
 
 function ensureVinylSpin() {
-  if (reducedMotion.matches || vinylRaf || (!vinylPlaying && vinylSpeed <= 0 && coastingTracks.size === 0)) return;
+  if (vinylRaf || (!vinylPlaying && vinylSpeed <= 0 && coastingTracks.size === 0)) return;
   vinylLast = performance.now();
   vinylRaf = requestAnimationFrame(stepVinyl);
 }
