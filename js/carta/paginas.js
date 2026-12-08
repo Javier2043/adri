@@ -33,8 +33,23 @@
   nav.className = 'letter-nav';
   nav.setAttribute('role', 'group');
   nav.setAttribute('aria-label', 'Navegación de la carta');
-  nav.innerHTML = '<button type="button" class="btn outline" aria-label="Página anterior">‹ Anterior</button><span class="letter-nav-status" aria-live="polite"></span><button type="button" class="btn outline" aria-label="Página siguiente">Siguiente ›</button>';
-  const [prev, status, next] = nav.children;
+  nav.innerHTML = '<button type="button" class="btn outline" aria-label="Página anterior">‹ Anterior</button><div class="letter-nav-center"><span class="letter-nav-status" aria-live="polite"></span><div class="letter-dots" role="group" aria-label="Páginas de la carta"></div></div><button type="button" class="btn outline" aria-label="Página siguiente">Siguiente ›</button>';
+  const [prev, center, next] = nav.children;
+  const [status, dotsWrap] = center.children;
+  const dots = pages.map((_, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = i === 0 ? 'letter-dot letter-dot-cover' : 'letter-dot';
+    dot.setAttribute('aria-label', i === 0 ? 'Ir a la cubierta' : `Ir a la página ${i}`);
+    dot.title = i === 0 ? 'Cubierta' : `Página ${i}`;
+    dot.addEventListener('click', () => {
+      if (turning) return;
+      if (spread() && index > 0 && i > 0 && first(i) === first(index)) return;
+      turn(i);
+    });
+    dotsWrap.append(dot);
+    return dot;
+  });
   viewport.after(nav);
   const hint = document.createElement('p');
   hint.className = 'letter-nav-hint';
@@ -174,6 +189,13 @@
       resumeButton.disabled = Boolean(turning);
       resumeButton.textContent = `Retomar en la página ${saved}`;
     }
+    const visiblePages = index === 0 ? [0] : (spread() ? [first(index), first(index) + 1] : [index]);
+    dots.forEach((dot, i) => {
+      const active = visiblePages.includes(i);
+      dot.classList.toggle('is-active', active);
+      dot.setAttribute('aria-current', active ? 'page' : 'false');
+      dot.disabled = Boolean(turning);
+    });
     ribbons.forEach((ribbon, offset) => {
       const marked = saved === offset + 1;
       ribbon.setAttribute('aria-pressed', String(marked));

@@ -245,3 +245,13 @@ body.song-folding{overflow-anchor:none;}
 .track .record{width:94px;height:94px}.track details>summary .tracktop,.track details[open]>summary .tracktop{min-height:94px}.vinyl-deck{border-radius:14px;box-shadow:0 3px 8px #39262a19}.track .song-fold-content{contain:layout paint}.song-folding .track{transition:none!important}
 .artisan-stars{position:fixed;inset:0;transform:translateZ(0);contain:strict}.artisan-star{will-change:transform,opacity}.perf-scrolling .artisan-star,.song-folding .artisan-star{animation-play-state:running!important}
 @media(max-width:480px){.track .record{width:72px;height:72px}.track details>summary .tracktop,.track details[open]>summary .tracktop{min-height:72px}}
+
+#cover #birthday-countdown .countdown-cell{position:relative}
+#cover #birthday-countdown .countdown-cell:not(:last-child)::after{content:'';position:absolute;right:-6.5px;top:50%;width:3px;height:3px;border-radius:50%;background:#c9a15d;opacity:.8;transform:translateY(-50%);pointer-events:none}
+@media(max-width:350px){#cover #birthday-countdown .countdown-cell:not(:last-child)::after{right:-4.5px}}
+@keyframes countdown-seconds-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.72;transform:scale(1.045)}}
+@media(prefers-reduced-motion:no-preference){#cd-seconds{display:inline-block;animation:countdown-seconds-pulse 1s ease-in-out infinite}}
+
+.vinyl-deck .art-zoom{left:3px;top:3px;z-index:7;display:grid;place-items:center;width:26px;height:26px;padding:0;border:1px solid #d5b37a99;background:#fffaf1f0;color:#822e46;box-shadow:0 2px 6px #39262a28;transition:transform .18s ease,background-color .18s ease}
+.vinyl-deck .art-zoom:hover{background:#fffaf1;transform:scale(1.06)}
+@media(prefers-reduced-motion:reduce){.vinyl-deck .art-zoom{transition:none}}

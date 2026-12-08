@@ -32,6 +32,7 @@
     }
 
     summary.addEventListener('click', event => {
+      if (event.target.closest('.art-zoom')) return;
       if (reduced.matches || !content.animate) {
         if (motion) settle(targetOpen);
         return;

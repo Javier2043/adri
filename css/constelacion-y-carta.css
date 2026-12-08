@@ -7,13 +7,43 @@
 #apartado-cursi > .cursi-toggle {
   gap: 12px;
   padding: 10px 19px;
-  border: 1px solid #a47780;
+  border: 1px solid #c9a15d99;
   background: #39253d;
   color: #fff1df;
+  box-shadow: 0 6px 18px #39253d24, 0 0 0 1px #e4c7922e, inset 0 1px 0 #f0ca9142;
+  transition: background-color .22s ease, border-color .22s ease, box-shadow .22s ease;
 }
 
 #apartado-cursi > .cursi-toggle:hover {
   background: #513348;
+  border-color: #e4c792cc;
+  box-shadow: 0 8px 22px #39253d33, 0 0 12px #e4c79245, inset 0 1px 0 #f0ca9160;
+}
+
+#apartado-cursi .cursi-fold-content {
+  display: flow-root;
+  min-height: 0;
+}
+
+#apartado-cursi.cursi-folding-active .cursi-fold-content {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #apartado-cursi[open] > .cursi-fold-content > .cursi-poem {
+    animation: cursi-poem-in .35s ease both;
+  }
+}
+
+@keyframes cursi-poem-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .cursi-star {
@@ -379,3 +409,121 @@ body{background:#f4e9dc;color:var(--ink)}
 #cg-party>p,#cg-party .party-player{animation:cinemaReveal 1.8s .25s both}#cg-final>h2{animation:cinemaReveal 2.2s both}#cg-final>h2::after{content:'';display:block;width:70%;height:1px;margin:12px auto;background:linear-gradient(90deg,transparent,#e7ba75,transparent);animation:cinemaLine 2s both}
 @keyframes cinemaReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes cinemaLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){#cg-party *,#cg-final>h2,#cg-final>h2::after{animation:none!important}}
+
+/* 1. Indicador visual de páginas por puntos y transición de apertura del libro */
+.letter-nav-center {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.letter-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.letter-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 1px solid #b88994;
+  border-radius: 999px;
+  background: #fffaf1;
+  cursor: pointer;
+  transition: width .22s ease, background-color .22s ease, border-color .22s ease, transform .18s ease;
+}
+.letter-dot::after {
+  content: "";
+  position: absolute;
+  inset: -9px -5px;
+}
+.letter-dot.letter-dot-cover {
+  border-radius: 3px;
+}
+.letter-dot.is-active {
+  width: 18px;
+  border-color: #7d2943;
+  background: linear-gradient(90deg, #7d2943, #b58b51);
+}
+.letter-dot:not(:disabled):hover {
+  border-color: #7d2943;
+  transform: scale(1.15);
+}
+.letter-dot:focus-visible {
+  outline: 2px solid #7d2943;
+  outline-offset: 3px;
+}
+@keyframes pdf-dialog-open {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(.965);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pdf-backdrop-open {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #pdf-dialog[open] {
+    animation: pdf-dialog-open .34s cubic-bezier(.22,.72,.25,1) both;
+  }
+  #pdf-dialog[open]::backdrop {
+    animation: pdf-backdrop-open .28s ease-out both;
+  }
+}
+
+/* 2. Acróstico en .cursi-verses */
+.cursi-verses span::first-letter {
+  color: var(--wine);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1.22em;
+  letter-spacing: 0.02em;
+}
+.cursi-poem.acrostic-solved .cursi-verses span::first-letter {
+  color: #b58b51;
+  text-shadow: 0 0 8px #e4c79288;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cursi-poem.acrostic-solved .cursi-verses span::first-letter {
+    animation: acrostic-glow .75s ease both;
+  }
+  .cursi-poem.acrostic-solved .cursi-verses span:nth-child(1)::first-letter { animation-delay: 0ms; }
+  .cursi-poem.acrostic-solved .cursi-verses span:nth-child(2)::first-letter { animation-delay: 110ms; }
+  .cursi-poem.acrostic-solved .cursi-verses span:nth-child(3)::first-letter { animation-delay: 220ms; }
+  .cursi-poem.acrostic-solved .cursi-verses span:nth-child(4)::first-letter { animation-delay: 330ms; }
+  .cursi-poem.acrostic-solved .cursi-verses span:nth-child(5)::first-letter { animation-delay: 440ms; }
+  .cursi-poem.acrostic-solved .cursi-verses span:nth-child(6)::first-letter { animation-delay: 550ms; }
+  .cursi-poem.acrostic-solved .cursi-verses span:nth-child(7)::first-letter { animation-delay: 660ms; }
+}
+@keyframes acrostic-glow {
+  0% { color: var(--wine); text-shadow: none; }
+  45% { color: #d4a65a; text-shadow: 0 0 14px #f3d9a0; }
+  100% { color: #b58b51; text-shadow: 0 0 8px #e4c79288; }
+}
+
+/* 3. Trazado progresivo de #cg-heart */
+#cg-heart {
+  transition: stroke-dashoffset 1s cubic-bezier(.25,.7,.25,1), stroke .6s ease, filter .6s ease, fill 2.4s ease;
+}
+#constellation.cg-lit #cg-heart {
+  stroke: #f2ce92;
+  filter: drop-shadow(0 0 4px #e4c79266);
+}
+
+/* 4. Celebración en #cg-party mientras suena la canción final */
+#cg-party.party-playing .party-player {
+  border-color: #f0ca8a99;
+  box-shadow: 0 12px 32px #08071877, 0 0 24px #e6be7826;
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter-dot,
+  #cg-heart,
+  #apartado-cursi > .cursi-toggle {
+    transition: none !important;
+  }
+}
