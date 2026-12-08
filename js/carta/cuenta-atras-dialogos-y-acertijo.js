@@ -6,7 +6,25 @@ const pdf=q('#pdf-dialog');pdf.querySelector('.dialog-close').addEventListener('
 pdf.close?.();q('#read-letter').addEventListener('click',()=>{pdf.showModal();q('#letter-pages').scrollTop=0;});q('#pdf-download').addEventListener('click',()=>q('#download-letter').click());
 let attempts = 0;
 const secretAnswer = q('#secret-answer');
+const secretSlots = [...document.querySelectorAll('#riddle-slots span')];
 const secretFeedback = q('#secret-feedback');
+function syncSecretSlots() {
+  if (!secretSlots.length) return;
+  const chars = secretAnswer.value.replace(/[^a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]/g, '').slice(0, 6).toUpperCase();
+  const focused = document.activeElement === secretAnswer;
+  secretSlots.forEach((slot, i) => {
+    const ch = chars[i] || '';
+    slot.textContent = ch;
+    slot.classList.toggle('is-filled', Boolean(ch));
+    slot.classList.toggle('is-current', focused && i === Math.min(chars.length, secretSlots.length - 1));
+  });
+}
+q('#riddle-slots')?.addEventListener('click', () => secretAnswer.focus());
+secretAnswer.addEventListener('input', syncSecretSlots);
+secretAnswer.addEventListener('focus', syncSecretSlots);
+secretAnswer.addEventListener('blur', syncSecretSlots);
+q('#entry-riddle').addEventListener('close', syncSecretSlots);
+syncSecretSlots();
 const letterPreview = q('#riddle-letter-preview');
 const passageButton = q('#riddle-show-paragraph');
 const passageMarker = q('#riddle-paragraph-marker');for(const item of document.querySelectorAll('.riddle-clue')){const btn=item.querySelector('.riddle-clue-hint'),help=item.querySelector('.riddle-clue-help'),idx=Number(item.dataset.clue);if(btn&&help)btn.addEventListener('click',()=>{const info=window.adriPistasAcceso?.pistaDe?.(idx);if(!info)return;const opening=help.hidden;help.textContent=info.ayuda;help.hidden=!opening;btn.setAttribute('aria-expanded',String(opening));btn.textContent=opening?'Ocultar':'Pista';if(opening)showPassageHint(info.pasaje);});}
@@ -42,6 +60,7 @@ q('#secret-form').addEventListener('submit', event => {
   showPassageHint(null);document.querySelectorAll('.riddle-clue').forEach(item=>{const btn=item.querySelector('.riddle-clue-hint'),help=item.querySelector('.riddle-clue-help');if(help)help.hidden=true;if(btn){btn.setAttribute('aria-expanded','false');btn.textContent='Pista';}});
   secretAnswer.value = '';
   secretFeedback.textContent = '';
+  syncSecretSlots();
   q('#discover').click();
 });
 q('#riddle-cancel').addEventListener('click', () => q('#entry-riddle').close());
