@@ -2,8 +2,8 @@
   const sky = document.createElement('div');
   sky.className = 'music-stars';
   sky.setAttribute('aria-hidden', 'true');
-  sky.innerHTML = '<i>✦</i><i>✧</i><i>✧</i><i>✦</i><i>✧</i>';
-  document.body.append(sky);
+  for (let i = 0; i < 5; i++) sky.append(document.createElement('i'));
+  document.body.prepend(sky);
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const playing = new Set();

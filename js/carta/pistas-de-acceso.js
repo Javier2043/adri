@@ -81,6 +81,9 @@
   }
 
   window.adriPistasAcceso = {
+    letraCorrecta(indice, letra) {
+      return indice >= 0 && indice < segundaLlave.length && normalizar(letra) === segundaLlave[indice];
+    },
     pistaDe(indice) {
       const pista = pistas[indice];
       return pista ? { ayuda: pista.ayuda, pasaje: pista.pasaje } : null;

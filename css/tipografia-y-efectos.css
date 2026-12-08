@@ -142,11 +142,3 @@ html{scroll-behavior:auto}body{background-attachment:scroll}body:before{display:
 .perf-scrolling #fusion-dust i,.perf-scrolling .artisan-star,.perf-scrolling .sparkles i{animation-play-state:paused!important}.perf-scrolling .artisan-glow{opacity:0!important}
 @media(pointer:coarse){#fusion-dust i:nth-child(n+5){display:none}.artisan-glow{display:none}.vinyl-deck{transition:transform .18s ease-out}}
 @media(prefers-reduced-motion:reduce){#revealed h1.ink-writing,#cover .cover-name.ink-writing,.signature.artisan-signature,.end.artisan-finale h2,.end.artisan-finale>p{animation:none!important}}
-
-.music-stars { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
-.music-stars i { position: absolute; color: #b28a52; opacity: .36; font: normal 19px/1 Georgia, serif; text-shadow: 0 0 6px #dfb879; }
-.music-stars i:first-child { left: max(3px, 1.3vw); top: 31%; }
-.music-stars i:nth-child(2) { right: max(3px, 1.3vw); top: 72%; font-size: 15px; }
-.music-stars i:nth-child(3) { right: 2vw; top: 16%; font-size: 13px; }
-.music-stars i:nth-child(4) { left: 1vw; top: 59%; font-size: 12px; }
-.music-stars i:nth-child(5) { left: 2vw; top: 88%; font-size: 15px; }

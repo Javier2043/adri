@@ -8,27 +8,12 @@ const hideGreeting=now<birthdayStart||now>=birthdayEnd;if(greeting.hidden!==hide
 tick();setInterval(tick,1000);
 const pdf=q('#pdf-dialog');pdf.querySelector('.dialog-close').addEventListener('click',()=>pdf.close());pdf.addEventListener('click',e=>{if(e.target===pdf)pdf.close();});
 pdf.close?.();q('#read-letter').addEventListener('click',()=>{pdf.showModal();q('#letter-pages').scrollTop=0;});q('#pdf-download').addEventListener('click',()=>q('#download-letter').click());
-let attempts = 0;
 const secretAnswer = q('#secret-answer');
 const secretSlots = [...document.querySelectorAll('#riddle-slots span')];
 const secretFeedback = q('#secret-feedback');
-function syncSecretSlots() {
-  if (!secretSlots.length) return;
-  const chars = secretAnswer.value.replace(/[^a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]/g, '').slice(0, 6).toUpperCase();
-  const focused = document.activeElement === secretAnswer;
-  secretSlots.forEach((slot, i) => {
-    const ch = chars[i] || '';
-    slot.textContent = ch;
-    slot.classList.toggle('is-filled', Boolean(ch));
-    slot.classList.toggle('is-current', focused && i === Math.min(chars.length, secretSlots.length - 1));
-  });
-}
-q('#riddle-slots')?.addEventListener('click', () => secretAnswer.focus());
-secretAnswer.addEventListener('input', syncSecretSlots);
-secretAnswer.addEventListener('focus', syncSecretSlots);
-secretAnswer.addEventListener('blur', syncSecretSlots);
-q('#entry-riddle').addEventListener('close', syncSecretSlots);
-syncSecretSlots();
+const locked = Array(secretSlots.length).fill('');
+let current = 0;
+q('#riddle-slots').addEventListener('click', () => secretAnswer.focus());
 const letterPreview = q('#riddle-letter-preview');
 const passageButton = q('#riddle-show-paragraph');
 const passageMarker = q('#riddle-paragraph-marker');for(const item of document.querySelectorAll('.riddle-clue')){const btn=item.querySelector('.riddle-clue-hint'),help=item.querySelector('.riddle-clue-help'),idx=Number(item.dataset.clue);if(btn&&help)btn.addEventListener('click',()=>{const info=window.adriPistasAcceso?.pistaDe?.(idx);if(!info)return;const opening=help.hidden;help.textContent=info.ayuda;help.hidden=!opening;btn.setAttribute('aria-expanded',String(opening));btn.textContent=opening?'Ocultar':'Pista';if(opening)showPassageHint(info.pasaje);});}
@@ -40,7 +25,20 @@ navigation.setAttribute('aria-label', 'Pistas de la llave');
 clues[0].before(navigation);
 const paragraphs = [3, 3, 8, 9, 4, 4];
 function selectClue(selected) {
+  current = selected;
+  secretAnswer.value = '';
+  secretAnswer.hidden = selected < 0;
+  secretAnswer.disabled = selected < 0;
+  q('#riddle-answer-label').textContent = selected < 0 ? 'Llave completada' : 'Letra de la pista ' + (selected + 1);
+  q('#riddle-submit').hidden = selected >= 0;
+  navigation.hidden = selected < 0;
+  showPassageHint(null);
   clues.forEach((card, i) => {
+    const slot = secretSlots[i];
+    slot.textContent = locked[i];
+    slot.classList.toggle('is-filled', Boolean(locked[i]));
+    slot.classList.toggle('is-current', i === selected);
+    navigation.children[i].hidden = Boolean(locked[i]);
     card.hidden = i !== selected;
     navigation.children[i].setAttribute('aria-pressed', String(!card.hidden));
   });
@@ -50,7 +48,7 @@ clues.forEach((card, i) => {
   button.type = 'button';
   button.textContent = i + 1;
   button.setAttribute('aria-label', 'Pista ' + (i + 1));
-  button.onclick = () => selectClue(i);
+  button.onclick = () => { selectClue(i); secretFeedback.textContent = ''; };
   navigation.append(button);
   const passage = document.createElement('details');
   const label = document.createElement('summary');
@@ -63,7 +61,30 @@ clues.forEach((card, i) => {
   card.append(passage);
 });
 selectClue(0);
-q('#entry-riddle').addEventListener('close', () => selectClue(0));
+function checkLetters(event) {
+  if (event.isComposing || current < 0) return;
+  const letters = Array.from(secretAnswer.value.trim());
+  secretAnswer.value = '';
+  for (const letter of letters) {
+    if (!window.adriPistasAcceso.letraCorrecta(current, letter)) {
+      secretFeedback.textContent = 'Prueba otra letra para la pista ' + (current + 1) + '.';
+      break;
+    }
+    const solved = current;
+    locked[solved] = letter.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    let next = locked.findIndex((value, i) => i > solved && !value);
+    if (next < 0) next = locked.indexOf('');
+    selectClue(next);
+    if (next < 0) {
+      secretFeedback.textContent = 'Has formado la llave ' + locked.join('') + '.';
+      q('#riddle-submit').focus();
+      break;
+    }
+    secretFeedback.textContent = locked[solved] + ' fijada. Ahora, pista ' + (next + 1) + '.';
+  }
+}
+secretAnswer.addEventListener('input', checkLetters);
+secretAnswer.addEventListener('compositionend', checkLetters);
 
 function showPassageHint(passage) {
   passageButton.hidden = !passage;
@@ -83,20 +104,15 @@ passageButton.addEventListener('click', () => {
 
 q('#secret-form').addEventListener('submit', event => {
   event.preventDefault();
-  const result = window.adriPistasAcceso.comprobar(secretAnswer.value, 2, ++attempts);
-  if (!result.correcta) {
-    secretFeedback.textContent = result.pista;
-    showPassageHint(result.pasaje);
-    return;
-  }
+  if (current >= 0) return;
   riddleUnlocked = true;
   q('#entry-riddle').close();
-  attempts = 0;
+  locked.fill('');
   letterPreview.open = false;
   showPassageHint(null);document.querySelectorAll('.riddle-clue').forEach(item=>{const btn=item.querySelector('.riddle-clue-hint'),help=item.querySelector('.riddle-clue-help');if(help)help.hidden=true;if(btn){btn.setAttribute('aria-expanded','false');btn.textContent='Pista';}});
   secretAnswer.value = '';
   secretFeedback.textContent = '';
-  syncSecretSlots();
+  selectClue(0);
   q('#discover').click();
 });
 q('#riddle-cancel').addEventListener('click', () => q('#entry-riddle').close());
