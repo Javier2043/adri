@@ -565,3 +565,31 @@ body{background:#f4e9dc;color:var(--ink)}
     filter: none;
   }
 }
+
+@media (max-width: 600px) {
+  .back-wrap {
+    margin-top: 22px;
+    padding-bottom: 24px;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .back-wrap .btn,
+  .back-wrap #download-letter {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 7px;
+    gap: 4px;
+    font-size: clamp(10px, 2.7vw, 11.5px);
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+  .back-wrap #download-letter svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+}

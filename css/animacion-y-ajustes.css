@@ -251,7 +251,3 @@ body.song-folding{overflow-anchor:none;}
 @media(max-width:350px){#cover #birthday-countdown .countdown-cell:not(:last-child)::after{right:-4.5px}}
 @keyframes countdown-seconds-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.72;transform:scale(1.045)}}
 @media(prefers-reduced-motion:no-preference){#cd-seconds{display:inline-block;animation:countdown-seconds-pulse 1s ease-in-out infinite}}
-
-.vinyl-deck .art-zoom{left:3px;top:3px;z-index:7;display:grid;place-items:center;width:26px;height:26px;padding:0;border:1px solid #d5b37a99;background:#fffaf1f0;color:#822e46;box-shadow:0 2px 6px #39262a28;transition:transform .18s ease,background-color .18s ease}
-.vinyl-deck .art-zoom:hover{background:#fffaf1;transform:scale(1.06)}
-@media(prefers-reduced-motion:reduce){.vinyl-deck .art-zoom{transition:none}}
