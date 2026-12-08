@@ -41,6 +41,12 @@
   function segundaPista(texto, respuesta, intentos) {
     if (!respuesta) return 'Busca seis palabras en la primera página de la carta. De cada una saldrá una letra.';
     if (respuesta === primeraLlave) return 'Busca la llave de la carta. Toma las iniciales de las palabras que encuentres y recuerda la excepción de la pista 5.';
+    if (respuesta === 'prisa') {
+      return pistaPara(2, '«Sin prisa» es para quedar; justo después, al salir a dar una vuelta, mira qué viene después de «pasear sin».');
+    }
+    if (respuesta === 'abraco') {
+      return pistaPara(4, 'Casi lo tienes: en la quinta pista usa la «z» de «corazón» en lugar de la inicial.');
+    }
     if (respuesta === pistas.map(pista => pista.palabra[0]).join('')) {
       return pistaPara(4, 'Las iniciales encajan en el orden correcto. Solo debes cambiar cómo sacas la quinta letra.');
     }
