@@ -127,6 +127,10 @@
       phrases: ['siento que bailó por primera vez, eres el arte que endulza mi piel.'],
       boxes: [{ page: 2, top: 39.65, height: 1.65, left: 19.3, width: 54.0 }]
     },
+    'fragment-player-9-1': {
+      phrases: ['Y si esta vida no es para estar contigo, prefiero empezar de cero a estar con alguien distinto a tu cara, a tu pelo, a tu baile, a tu forma de amar, a tu forma de hablarme.'],
+      boxes: [{ page: 2, top: 45.65, height: 1.65, left: 10.5, width: 75.8 }, { page: 2, top: 47.35, height: 1.65, left: 10.5, width: 76.2 }]
+    },
     'fragment-player-3-2': {
       phrases: ['No sé por dónde empezar a olvidar a alguien, no sé cómo terminar de querer a alguien.'],
       boxes: [{ page: 2, top: 59.85, height: 1.65, left: 50.4, width: 31.8 }, { page: 2, top: 61.55, height: 1.65, left: 10.5, width: 42.3 }]
