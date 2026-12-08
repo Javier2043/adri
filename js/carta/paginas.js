@@ -137,7 +137,7 @@
     },
     'fragment-player-4-1': {
       phrases: ['Contigo bailaré aunque me tropiece, aunque se me pase el tiempo hasta no saber lo que digo', 'conmigo llora si te apetece, cuenta tus estupideces. Adri, soy todo oídos.'],
-      boxes: [{ page: 2, top: 71.75, height: 1.65, left: 18.8, width: 67.0 }, { page: 2, top: 73.45, height: 1.65, left: 10.5, width: 15.5 }, { page: 2, top: 73.45, height: 1.65, left: 60.5, width: 27.0 }, { page: 2, top: 75.15, height: 1.65, left: 10.5, width: 35.8 }]
+      boxes: [{ page: 2, top: 71.75, height: 1.65, left: 18.8, width: 67.0 }, { page: 2, top: 73.45, height: 1.65, left: 10.5, width: 15.5 }, { page: 2, top: 73.45, height: 1.65, left: 60.0, width: 27.5 }, { page: 2, top: 75.15, height: 1.65, left: 10.5, width: 38.2 }]
     },
     'fragment-player-2-3': {
       phrases: ['Y si un día tienes ganas de hablar conmigo, por favor, nunca te escondas, la vida da vueltas y vueltas, y vueltas como una rotonda, confío en la suerte, el destino y que hay algo ahí arriba que tiene memoria.'],
