@@ -2,13 +2,40 @@
   const sky = document.createElement('div');
   sky.className = 'music-stars';
   sky.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < 5; i++) sky.append(document.createElement('i'));
+  const stars = [];
+  for (let i = 0; i < 5; i++) {
+    const path = document.createElement('span');
+    const star = document.createElement('i');
+    path.append(star);
+    path.classList.toggle('visible', i < 3);
+    path.style.setProperty('--drift-duration', (8 + Math.random() * 6) + 's');
+    path.style.setProperty('--drift-delay', (-Math.random() * 8) + 's');
+    sky.append(path);
+    stars.push(path);
+  }
   document.body.prepend(sky);
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let changeTimer;
+  function scheduleChange() {
+    clearTimeout(changeTimer);
+    if (reduced.matches || document.hidden) return;
+    changeTimer = setTimeout(() => {
+      const count = stars.filter(path => path.classList.contains('visible')).length;
+      const add = count === 2 || (count < 5 && Math.random() < .5);
+      const candidates = stars.filter(path => path.classList.contains('visible') !== add);
+      candidates[Math.floor(Math.random() * candidates.length)].classList.toggle('visible', add);
+      scheduleChange();
+    }, 3500 + Math.random() * 3500);
+  }
+  scheduleChange();
+  reduced.addEventListener('change', scheduleChange);
+  document.addEventListener('visibilitychange', scheduleChange);
+
   const playing = new Set();
   let analyser, spectrum, previous, frame = 0;
   let mean, deviation, lastAttack, nextBeat, period, lastSample;
+  let lastPulse = -Infinity;
   const attacks = [];
 
   function reset() {
@@ -39,13 +66,19 @@
     return bestScore >= 2 ? best : 0;
   }
 
-  function pulse() {
-    for (const star of sky.children) {
-      star.animate([{opacity: .88, transform: 'scale(1.16)'}, {opacity: .36, transform: 'scale(1)'}],
-        {duration: 250, easing: 'ease-out'});
+  function pulse(now) {
+    if (now - lastPulse < 330) return;
+    lastPulse = now;
+    for (const path of stars) {
+      if (!path.classList.contains('visible')) continue;
+      path.firstElementChild.animate([
+        {opacity: .46, transform: 'scale(1)'},
+        {opacity: 1, transform: 'scale(1.7)', offset: .16},
+        {opacity: .96, transform: 'scale(1.5)', offset: .4},
+        {opacity: .46, transform: 'scale(1)'}
+      ], {duration: 310, easing: 'linear'});
     }
   }
-
   function sample(now) {
     frame = requestAnimationFrame(sample);
     if (now - lastSample < 22) return;
@@ -59,11 +92,16 @@
     }
     previous.set(spectrum);
     flux /= spectrum.length;
-    if (peak < 9 || now - lastAttack > 2400 && attacks.length) reset();
-    if (peak < 9) return;
+    if (attacks.length && now - lastAttack > 2400) reset();
+    if (peak < 9) {
+      mean *= .91;
+      deviation *= .91;
+      return;
+    }
     if (flux > Math.max(2, mean + deviation * 1.65) && now - lastAttack > 190) {
       lastAttack = now;
       attacks.push(now);
+      if (!period) pulse(now);
       if (attacks.length > 16) attacks.shift();
       if (attacks.length >= 4) {
         const estimate = estimatePeriod();
@@ -81,7 +119,7 @@
     deviation += .09 * (Math.abs(flux - mean) - deviation);
     mean += .09 * (flux - mean);
     if (period && now >= nextBeat) {
-      pulse();
+      pulse(now);
       nextBeat += (1 + Math.floor((now - nextBeat) / period)) * period;
     }
   }

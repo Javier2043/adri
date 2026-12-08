@@ -1,7 +1,54 @@
-.music-stars { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
-.music-stars i { position: absolute; background: radial-gradient(circle, #ffe5a0, #bd843a 74%); opacity: .36; width: 1em; height: 1em; font-size: 19px; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
-.music-stars i:first-child { left: max(3px, 1.3vw); top: 31%; }
-.music-stars i:nth-child(2) { right: max(3px, 1.3vw); top: 72%; font-size: 15px; }
-.music-stars i:nth-child(3) { right: 2vw; top: 16%; font-size: 13px; }
-.music-stars i:nth-child(4) { left: 1vw; top: 59%; font-size: 12px; }
-.music-stars i:nth-child(5) { left: 2vw; top: 88%; font-size: 15px; }
+.music-stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  overflow: hidden;
+}
+.music-stars i {
+  position: absolute;
+  width: 1em;
+  height: 1em;
+  font-size: inherit;
+  opacity: .46;
+}
+.music-stars i::before,
+.music-stars i::after {
+  content: "";
+  position: absolute;
+}
+.music-stars i::before {
+  inset: -55%;
+  background: radial-gradient(circle, #ffc14da8, #e59b331c 45%, transparent 70%);
+}
+.music-stars i::after {
+  inset: 0;
+  background: radial-gradient(circle, #fff8cc 8%, #edb447 44%, #a56723 78%);
+  clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+}
+.music-stars > span:first-child { left: max(7px, 1.3vw); top: 31%; }
+.music-stars > span:nth-child(2) { right: max(7px, 1.3vw); top: 72%; font-size: 18px; }
+.music-stars > span:nth-child(3) { right: 2vw; top: 16%; font-size: 17px; }
+.music-stars > span:nth-child(4) { left: max(7px, 1vw); top: 59%; font-size: 16px; }
+.music-stars > span:nth-child(5) { left: 2vw; top: 88%; font-size: 18px; }
+
+.music-stars > span {
+  position: absolute;
+  width: 1em;
+  height: 1em;
+  font-size: 21px;
+  opacity: 0;
+  transition: opacity 1.3s ease-in-out;
+  animation: music-star-drift var(--drift-duration) ease-in-out var(--drift-delay) infinite alternate;
+  --drift-x: 7px;
+}
+.music-stars > span:nth-child(2), .music-stars > span:nth-child(3) { --drift-x: -7px; }
+.music-stars > span.visible { opacity: 1; }
+@keyframes music-star-drift {
+  from { transform: translateY(-18px) rotate(-12deg); }
+  55% { transform: translate(var(--drift-x), 3px) rotate(5deg); }
+  to { transform: translateY(22px) rotate(16deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-stars > span { animation: none; transition: none; }
+}
