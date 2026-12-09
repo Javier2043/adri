@@ -225,17 +225,7 @@
   width: 100%;
 }
 
-@media all {
-  .letter-heart path {
-    stroke-dasharray: 1;
-    animation: letter-ink-heart 1.35s .2s ease-out both;
-  }
-}
-
-@keyframes letter-ink-heart {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
-}
+.letter-heart path { stroke-dasharray: 1; stroke-dashoffset: 0; }
 
 #letter-pages.flip-ready.letter-reading {
   display: block;
@@ -399,4 +389,29 @@
   #fusion-mini:not(.expanded) .fusion-button:not([data-action=play]) { display: none; }
   #fusion-mini.expanded .fusion-transport { grid-column: 1/-1; grid-row: 2; justify-content: space-evenly; }
   #fusion-mini.expanded .fusion-seek { grid-column: 1/-1; grid-row: 3; }
+}
+
+@media (max-width: 759px) {
+  #pdf-dialog .letter-dots {
+    position: absolute;
+    top: 32%;
+    right: 6px;
+    z-index: 6;
+    flex-direction: column;
+    gap: 1px;
+  }
+  #pdf-dialog .letter-dot {
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: clamp(29px, 5dvh, 42px);
+    border-radius: 7px 2px 2px 7px;
+    color: #73324a;
+    background: #f5e6cf;
+  }
+  #pdf-dialog .letter-dot::before { content: attr(data-page); font: 600 13px Georgia, serif; }
+  #pdf-dialog .letter-dot::after { inset: 0; }
+  #pdf-dialog .letter-dot-cover { display: none; }
+  #pdf-dialog .letter-dot.is-active { transform: translateX(-3px); background: #762f48; color: #fff8e9; }
+  #pdf-dialog #letter-pages.flip-ready { padding-right: 35px; }
 }

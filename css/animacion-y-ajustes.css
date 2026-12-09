@@ -316,3 +316,35 @@ body.fusion-mini-open #quick-nav-tools{bottom:calc(14px + env(safe-area-inset-bo
 #quick-nav-tools button:active { background: #44152f45; }
 #quick-nav-tools button:focus-visible { outline: 2px solid #ffe4ac; outline-offset: -2px; }
 @media(max-width:480px){#quick-nav-tools{left:6px;padding:3px;gap:3px}#quick-nav-tools button{padding:4px 8px;font-size:10px}}
+
+.clue-deck:not([hidden]) { display: grid; }
+.clue-deck .riddle-clue {
+  grid-area: 1 / 1;
+  align-self: start;
+  border-bottom: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .16s ease, visibility 0s .16s;
+}
+.clue-deck .clue-active { visibility: visible; opacity: 1; transition-delay: .12s, 0s; }
+#riddle-slots .is-filled { position: relative; color: #36272a; animation: lock-letter .5s ease-out; }
+#riddle-slots .is-filled::after { content: ""; position: absolute; bottom: 4px; width: 12px; height: 2px; background: #b28947; }
+@keyframes lock-letter { from { color: #9c3d5a; } to { color: #36272a; } }
+.track .phrase-final { position: relative; }
+.track .phrase-final::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #a6636c, #783149);
+  transform: scaleX(var(--fragment-progress, 0));
+  transform-origin: left;
+  transition: transform .18s linear;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .clue-deck .riddle-clue, .track .phrase-final::after { transition: none; }
+  #riddle-slots .is-filled { animation: none; }
+}

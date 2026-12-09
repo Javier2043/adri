@@ -23,6 +23,10 @@ const navigation = document.createElement('nav');
 navigation.className = 'clue-tabs';
 navigation.setAttribute('aria-label', 'Pistas de la llave');
 clues[0].before(navigation);
+const deck = document.createElement('div');
+deck.className = 'clue-deck';
+navigation.after(deck);
+deck.append(...clues);
 const paragraphs = [3, 3, 8, 9, 4, 4];
 function selectClue(selected) {
   current = selected;
@@ -32,6 +36,7 @@ function selectClue(selected) {
   q('#riddle-answer-label').textContent = selected < 0 ? 'Llave completada' : 'Letra de la pista ' + (selected + 1);
   q('#riddle-submit').hidden = selected >= 0;
   navigation.hidden = selected < 0;
+  deck.hidden = selected < 0;
   showPassageHint(null);
   clues.forEach((card, i) => {
     const slot = secretSlots[i];
@@ -39,8 +44,9 @@ function selectClue(selected) {
     slot.classList.toggle('is-filled', Boolean(locked[i]));
     slot.classList.toggle('is-current', i === selected);
     navigation.children[i].hidden = Boolean(locked[i]);
-    card.hidden = i !== selected;
-    navigation.children[i].setAttribute('aria-pressed', String(!card.hidden));
+    card.inert = i !== selected;
+    card.classList.toggle('clue-active', i === selected);
+    navigation.children[i].setAttribute('aria-pressed', String(i === selected));
   });
 }
 clues.forEach((card, i) => {

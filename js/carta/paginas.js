@@ -6,7 +6,7 @@
   const pages = [...viewport.querySelectorAll('.letter-page')];
   if (!pages.length) return;
   const images = pages.map(page => page.querySelector('img'));
-  const reduced = { matches: false };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 760px)');
   const zoomButton = document.getElementById('letter-zoom');
   const modeButton = document.getElementById('letter-mode');
@@ -39,13 +39,15 @@
   const dots = pages.map((_, i) => {
     const dot = document.createElement('button');
     dot.type = 'button';
+    dot.dataset.page = String(i);
     dot.className = i === 0 ? 'letter-dot letter-dot-cover' : 'letter-dot';
     dot.setAttribute('aria-label', i === 0 ? 'Ir a la cubierta' : `Ir a la página ${i}`);
     dot.title = i === 0 ? 'Cubierta' : `Página ${i}`;
     dot.addEventListener('click', () => {
       if (turning) return;
       if (spread() && index > 0 && i > 0 && first(i) === first(index)) return;
-      turn(i);
+      if (Math.abs(index - i) > 1) settle(i);
+      else turn(i);
     });
     dotsWrap.append(dot);
     return dot;
@@ -269,6 +271,19 @@
     page.append(transcript);
     return ribbon;
   });
+
+  const signatureObserver = new IntersectionObserver(entries => {
+    const visible = entries.find(entry => entry.isIntersecting && dialog.open);
+    if (!visible) return;
+    signatureObserver.disconnect();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      visible.target.querySelector('path').animate(
+        [{strokeDashoffset: 1}, {strokeDashoffset: 0}],
+        {duration: 2100, easing: 'ease-in-out'}
+      );
+    }
+  }, {root: viewport, threshold: .6});
+  viewport.querySelectorAll('.letter-heart').forEach(heart => signatureObserver.observe(heart));
 
   for (const source of document.querySelectorAll('.track .song-play:not([data-full])')) {
     const id = source.getAttribute('aria-controls');

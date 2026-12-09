@@ -59,9 +59,19 @@ function retryBackground(event){
 for(const type of ['pointerup','touchend','click','keydown']){
   document.addEventListener(type,retryBackground,{capture:true,passive:true});
 }
-let outgoing=null;function flushOutgoing(){if(outgoing){retire(outgoing);outgoing=null;}}function close(resume=true,hold=false){flushOutgoing();if(!active){if(resume)resumeBg();return;}const old=active;active=null;old.panel.replaceChildren();old.panel.hidden=true;old.button.setAttribute('aria-expanded','false');old.button.textContent=old.label;if(hold)outgoing=old.audio;else retire(old.audio);if(resume)resumeBg();}
+let outgoing=null;function flushOutgoing(){if(outgoing){retire(outgoing);outgoing=null;}}function close(resume=true,hold=false){flushOutgoing();if(!active){if(resume)resumeBg();return;}const old=active;active=null;old.phrase?.style.removeProperty('--fragment-progress');old.panel.replaceChildren();old.panel.hidden=true;old.button.setAttribute('aria-expanded','false');old.button.textContent=old.label;if(hold)outgoing=old.audio;else retire(old.audio);if(resume)resumeBg();}
 function open(button){if(active?.button===button){close();return;}close(false,true);const panel=document.getElementById(button.getAttribute('aria-controls'));const audio=document.createElement('audio');if(button.hasAttribute('data-end') && button.dataset.full!=='true')audio.dataset.musicFragment='true';audio.controls=false;audio.preload='auto';setLevel(audio,0);audio.muted=false;audio.setAttribute('aria-label','Reproductor de audio');const start=Number(button.dataset.start)||0;const file=button.dataset.audio||songs[button.dataset.video];audio.src=file+(start?'#t='+start:'');panel.classList.add('audio-only');const state={button,panel,audio,label:button.textContent,wantsPlay:true,ending:false};active=state;panel.hidden=false;panel.append(audio);button.setAttribute('aria-expanded','true');button.textContent='Cerrar reproductor';const notice=document.createElement('p');notice.className='audio-notice';notice.hidden=true;notice.textContent='No se ha podido cargar el audio. Puedes utilizar el enlace de YouTube.';panel.append(notice);
 const finish=button.dataset.end===undefined?Infinity:Number(button.dataset.end);
+if (Number.isFinite(finish) && finish > start) {
+  state.phrase = button.closest('li')?.querySelector('.phrase-final');
+  function updateInk() {
+    if (active !== state) return;
+    const fraction = Math.max(0, Math.min(1, (audio.currentTime - start) / (finish - start)));
+    state.phrase?.style.setProperty('--fragment-progress', String(fraction));
+  }
+  audio.addEventListener('timeupdate', updateInk);
+  audio.addEventListener('seeked', updateInk);
+}
 let limit=finish,clipFinished=false;
 audio.adriPlaying=()=>active===state&&state.wantsPlay&&!audio.ended;
 audio.adriSeek=position=>{if(active!==state)return;limit=Infinity;clipFinished=false;state.ending=false;audio.currentTime=position;if(state.wantsPlay&&!audio.paused)fade(audio,1);};
