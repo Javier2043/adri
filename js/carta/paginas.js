@@ -291,7 +291,7 @@
     if (pageIndex < 0) continue;
     const link = document.createElement('button');
     link.type = 'button';
-    link.className = 'phrase-return';
+    link.className = 'btn outline moment phrase-return';
     link.textContent = 'Volver a esta frase';
     link.onclick = () => {
       dialog.showModal();
@@ -305,7 +305,7 @@
       paragraph.classList.add('ink-return');
       setTimeout(() => paragraph.classList.remove('ink-return'), 3200);
     };
-    source.closest('.song-inline').after(link);
+    source.closest('.music-actions').append(link);
   }
 
   function spread() {
