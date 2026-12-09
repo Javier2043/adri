@@ -572,33 +572,19 @@ body{background:#f4e9dc;color:var(--ink)}
   stroke-width: 1.25;
   stroke-dasharray: 3 5;
 }
-#cg-heart {
-  stroke: #e8c384;
-  stroke-width: 2.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 600;
-  stroke-dashoffset: 600;
-  transition: stroke-dashoffset 1.05s cubic-bezier(.25,.7,.25,1), stroke .6s ease, filter .6s ease, fill 2.2s ease;
-}
-#constellation[data-stars="0"] #cg-heart { stroke-dashoffset: 600; }
-#constellation[data-stars="1"] #cg-heart { stroke-dashoffset: 500; }
-#constellation[data-stars="2"] #cg-heart { stroke-dashoffset: 400; }
-#constellation[data-stars="3"] #cg-heart { stroke-dashoffset: 300; }
-#constellation[data-stars="4"] #cg-heart { stroke-dashoffset: 200; }
-#constellation[data-stars="5"] #cg-heart { stroke-dashoffset: 100; }
-#constellation.cg-lit #cg-heart {
+#constellation #cg-heart { stroke: none; fill: transparent; }
+#constellation.complete #cg-heart { fill: #d7a35b33; transition: fill 1.2s ease; }
+.cg-gold-thread {
+  fill: none;
   stroke: #f2ce92;
-  filter: drop-shadow(0 0 5px #e4c79288);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 3px #dfb86c88);
+  animation: join-stars .75s ease-out both;
 }
-#constellation[data-stars="6"] #cg-heart,
-#constellation.complete #cg-heart {
-  stroke-dashoffset: 0;
-  stroke: #f6d48f;
-  fill: #d7a35b33;
-  filter: drop-shadow(0 0 8px #f4c572aa);
-}
-
+@keyframes join-stars { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .cg-gold-thread { animation: none; } }
 /* 4. Celebración en #cg-party mientras suena la canción final */
 #cg-party .party-player {
   position: relative;

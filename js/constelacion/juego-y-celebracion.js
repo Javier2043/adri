@@ -244,8 +244,29 @@ window.addEventListener('beforeunload',silenceConstellationAudio);
 window.addEventListener('unload',silenceConstellationAudio);
 partyControl.onclick=()=>{if(partyAudio&&!partyAudio.paused){const a=partyAudio;partyUnlock();window.adriFade(a,0).then(ok=>{if(ok&&a===partyAudio)a.pause();});}else partyPlay();};progress.oninput=()=>{const val=Number(progress.value);if(partyAudio&&Number.isFinite(partyAudio.duration))partyAudio.currentTime=val;updatePartyLyric(val);};fileInput.onchange=()=>{const f=fileInput.files[0];if(!f)return;if(partyURL)URL.revokeObjectURL(partyURL);partyURL=URL.createObjectURL(f);partySource=partyURL;partyFresh=true;makePartyAudio();partyPlay();};document.addEventListener('visibilitychange',()=>{if(document.hidden)silenceConstellationAudio();else if(partyActive&&partyAudio&&!partyAudio.paused&&!partyRaf)partyFrame();});
 function updateFinalControl(){}function stopClip(){clearTimeout(clipTimer);if(clip){const old=clip;clip=null;window.adriFade(old,0).then(()=>{old.pause();old.removeAttribute('src');old.load();});document.dispatchEvent(new Event('cg-audio-close'));}updateFinalControl();}function playClip(i,full=false){stopClip();const b=tracks[i]?.querySelector('.song-play');if(!b){feedback.textContent='Audio no disponible.';return;}const f=b.dataset.audio||files[b.dataset.video];if(!f)return;const a=new Audio(f);if(!full)a.dataset.musicFragment='true';clip=a;a.addEventListener('play',updateFinalControl);a.addEventListener('pause',updateFinalControl);a.preload='auto';window.adriSetLevel(a,0);a.addEventListener('playing',()=>{if(clip===a)window.adriFade(a,.8);});const start=full?0:Number(b.dataset.start)||0;document.dispatchEvent(new Event('cg-audio-open'));a.addEventListener('loadedmetadata',()=>{if(clip===a)a.currentTime=start;},{once:true});a.addEventListener('ended',()=>{if(clip===a)stopClip();});a.addEventListener('error',()=>{if(clip===a){stopClip();feedback.textContent='No se ha podido cargar el audio. Puedes continuar con la pista.';}});a.addEventListener('timeupdate',()=>{if(!full&&clip===a&&a.currentTime>=start+6)stopClip();});a.play().catch(()=>{if(clip===a){stopClip();feedback.textContent='Pulsa el botón para volver a intentar reproducir.';}});}
-const heartPath=$('cg-heart'),heartLength=600;
-heartPath?.setAttribute('pathLength',String(heartLength));
+const threads = document.createElementNS(ns, 'g');
+$('cg-heart').after(threads);
+const curves = [
+  'C125 200 75 165 49 128', 'C14 84 20 24 72 24', 'C108 24 137 41 160 71',
+  'C183 41 212 24 248 24', 'C300 24 306 84 271 128', 'C245 165 195 200 160 234'
+];
+function drawThreads() {
+  const order = [...solved];
+  if (!order.length) {
+    threads.replaceChildren();
+    return;
+  }
+  if (order.length === coords.length) order.push(order[0]);
+  for (let n = threads.childElementCount + 1; n < order.length; n++) {
+    const from = order[n - 1], to = order[n];
+    const path = document.createElementNS(ns, 'path');
+    const segment = to === (from + 1) % coords.length ? curves[from] : 'L' + coords[to].join(' ');
+    path.setAttribute('d', 'M' + coords[from].join(' ') + ' ' + segment);
+    path.setAttribute('class', 'cg-gold-thread');
+    path.setAttribute('pathLength', '1');
+    threads.append(path);
+  }
+}
 const letterRow=$('cg-letters');
 const letterCells=letters.map(()=>{
   const cell=document.createElement('span');
@@ -266,9 +287,7 @@ function render(){
   const isComplete=root.classList.contains('complete');
   root.classList.toggle('cg-lit',solved.size>0);
   root.dataset.stars=String(isComplete?questions.length:solved.size);
-  if(heartPath){
-    heartPath.style.strokeDasharray=String(heartLength);
-  }
+  drawThreads();
   letterCells.forEach((cell,index)=>{
     const visible=index===lastStar?(firstRiddleOfLastStarSolved||solved.has(lastStar)):solved.has(Math.min(index,lastStar));
     const value=visible?letters[index]:'·';
@@ -302,9 +321,10 @@ function success(){
   }
   render();
   saveProgress();
-  scrollPanelIntoView('center',40);
+  if (solved.size === questions.length) finish();
+  else scrollPanelIntoView('center',40);
 }
-function finish(){stopClip();panel.hidden=true;root.classList.add('complete');$('cg-final').hidden=false;clearTimeout(partyTimer);surprise.hidden=false;party.hidden=true;saveProgress();const msg='Gracias por todos los recuerdos que compartimos. Ojalá todavía nos queden muchos más por crear. Te deseo un año lleno de alegría, nuevas aventuras y momentos especiales. Felices 16, Adri.';const d=$('cg-dedication');d.textContent='';let i=0;clearInterval(typing);if(reduced.matches)d.textContent=msg;else typing=setInterval(()=>{d.textContent=msg.slice(0,++i);if(i>=msg.length)clearInterval(typing);},35);surprise.scrollIntoView({block:'nearest',behavior:reduced.matches?'auto':'smooth'});}form.onsubmit=e=>{e.preventDefault();if(current<0||form.hidden)return;if(currentRiddle().a.some(a=>norm(a)===norm(input.value)))success();else{feedback.textContent='No es esa palabra. Prueba otra vez o utiliza una pista.';revealHint();}};hintBtn.onclick=()=>revealHint();$('cg-start').onclick=()=>open(0);nextBtn.onclick=()=>{
+function finish(){stopClip();panel.hidden=true;root.classList.add('complete');$('cg-final').hidden=false;clearTimeout(partyTimer);surprise.hidden=false;party.hidden=true;saveProgress();const msg='Gracias por todos los recuerdos que compartimos. Ojalá todavía nos queden muchos más por crear. Te deseo un año lleno de alegría, nuevas aventuras y momentos especiales. Felices 16, Adri.';const d=$('cg-dedication');d.textContent='';let i=0;clearInterval(typing);if(reduced.matches)d.textContent=msg;else typing=setInterval(()=>{d.textContent=msg.slice(0,++i);if(i>=msg.length)clearInterval(typing);},35);document.getElementById('cg-final').scrollIntoView({block:'start',behavior:reduced.matches?'auto':'smooth'});}form.onsubmit=e=>{e.preventDefault();if(current<0||form.hidden)return;if(currentRiddle().a.some(a=>norm(a)===norm(input.value)))success();else{feedback.textContent='No es esa palabra. Prueba otra vez o utiliza una pista.';revealHint();}};hintBtn.onclick=()=>revealHint();$('cg-start').onclick=()=>open(0);nextBtn.onclick=()=>{
   if(solved.size===questions.length)finish();
   else if(current===lastStar&&firstRiddleOfLastStarSolved&&!solved.has(lastStar))open(lastStar);
   else open(questions.findIndex((_,i)=>!solved.has(i)));
