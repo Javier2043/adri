@@ -266,13 +266,6 @@
         page.append(margin);
       }
     }
-    if (pageNumber === pages.length - 1) {
-      const code = document.createElement('span');
-      code.className = 'letter-transcript-qr';
-      code.setAttribute('role', 'img');
-      code.setAttribute('aria-label', 'Código QR de la carta original');
-      transcript.append(code);
-    }
     page.append(transcript);
     return ribbon;
   });

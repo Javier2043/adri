@@ -276,14 +276,6 @@
   left: auto;
 }
 
-.letter-transcript-qr {
-  display: block;
-  width: 94px;
-  aspect-ratio: 1;
-  margin: 20px 0 0 auto;
-  background: url("../assets/carta/manuscrita/pagina-4.webp") 85% 40% / 615% auto no-repeat;
-}
-
 #pdf-dialog .letter-paragraph {
   margin: 0 0 .85em;
   color: #3e2926;
