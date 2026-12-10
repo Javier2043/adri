@@ -23,8 +23,10 @@ h1,h2,h3{font-family:"Palatino Linotype",Palatino,Georgia,serif}
 .track,.end{border-color:var(--gold);box-shadow:0 12px 36px #56303c12}
 .track{transition:box-shadow .3s,border-color .3s}
 .track .record.cover-art{border-radius:50%;padding:0;background:repeating-radial-gradient(circle,#171317 0 2px,#373039 3px 4px);overflow:hidden}
-.track .record.cover-art img{inset:23%;width:54%;height:54%;border-radius:50%;border:1px solid #d4af76;object-fit:cover}
-.track .record.cover-art:after{display:block!important;content:"";position:absolute;inset:47%;width:6%;height:6%;background:#e5cda9;border-radius:50%;z-index:3}
+.track .record.cover-art img,
+.party-disc img{position:absolute;inset:23%;width:54%;height:54%;border-radius:50%;border:1px solid #d4af76;object-fit:cover}
+.track .record.cover-art:after,
+.party-disc:after{display:block!important;content:"";position:absolute;inset:47%;width:6%;height:6%;background:#e5cda9;border-radius:50%;z-index:3}
 .track .record.cover-art{animation:fusion-spin 3.4s linear infinite paused}
 .track.fusion-playing .record.cover-art{animation-play-state:running}
 @keyframes fusion-spin{to{transform:rotate(360deg)}}

@@ -606,8 +606,7 @@ body{background:#f4e9dc;color:var(--ink)}
   height: 76px;
   margin: 0 auto 10px;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
+  position: relative;
   background: repeating-radial-gradient(circle, #1c162b 0 2px, #312746 3px 4px);
   border: 1.5px solid #e7c17e;
   box-shadow: 0 0 calc(10px + var(--beat, 0) * 26px) rgba(246, 212, 143, calc(.28 + var(--beat, 0) * .85)), inset 0 0 0 4px #181326;
@@ -615,10 +614,6 @@ body{background:#f4e9dc;color:var(--ink)}
   transition: transform 90ms linear, box-shadow 90ms linear;
 }
 #cg-party .party-disc img {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  object-fit: cover;
   animation: cg-disc-spin 6s linear infinite paused;
 }
 #cg-party.party-playing .party-disc img {
