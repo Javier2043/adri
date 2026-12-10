@@ -42,7 +42,7 @@ h1,h2,h3{font-family:"Palatino Linotype",Palatino,Georgia,serif}
 #fusion-dust i{position:absolute;color:var(--gold);font-style:normal;opacity:.24;animation:fusion-drift 9s ease-in-out infinite alternate}
 @keyframes fusion-drift{to{transform:translate(12px,-35px);opacity:.08}}
 @media(max-width:700px){body.fusion-mini-open #fusion-mini{bottom:calc(96px + env(safe-area-inset-bottom,0px));right:12px}body.fusion-mini-open{padding-bottom:175px!important}#fusion-mini-info{max-width:none}}
-@media(prefers-reduced-motion:reduce){#fusion-dust i,.track .record.cover-art{animation:none!important}.track{transition:none}}
+
 
 /* music-actions-style */
 .music-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:4px 0}

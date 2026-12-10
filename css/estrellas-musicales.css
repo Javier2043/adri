@@ -50,6 +50,3 @@
   55% { transform: translate(var(--drift-x), 3px) rotate(5deg); }
   to { transform: translateY(22px) rotate(16deg); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .music-stars > span { animation: none; transition: none; }
-}

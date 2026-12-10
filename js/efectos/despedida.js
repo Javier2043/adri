@@ -1,6 +1,5 @@
 (()=>{
 const panel=document.getElementById('revealed'),end=panel.querySelector('.end');
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const elements=[end.querySelector('h2'),end.querySelector(':scope > p'),end.querySelector('.signature')];
 let timers=[];let active=false;
 const parts=elements.map(el=>{
@@ -16,5 +15,5 @@ function play(){if(active||panel.hidden)return;active=true;
 // Observe only the actual greeting, not the much taller secret-game section.
 function check(){if(panel.hidden){reset();return;}const first=elements[0].getBoundingClientRect(),last=elements[2].getBoundingClientRect(),h=window.innerHeight;if(first.top<h*.88&&last.bottom>h*.12){play();}else if(first.top>=h||last.bottom<=0){if(active)reset();}}
 let pending=false;function schedule(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;check();});}}
-window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);new MutationObserver(schedule).observe(panel,{attributes:true,attributeFilter:['hidden']});reduced.addEventListener?.('change',()=>{reset();schedule();});schedule();
+window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);new MutationObserver(schedule).observe(panel,{attributes:true,attributeFilter:['hidden']});schedule();
 })();

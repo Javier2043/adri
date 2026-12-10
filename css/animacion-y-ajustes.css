@@ -38,7 +38,7 @@
 .opening-paper.seamless-title{background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;transform-origin:top left;pointer-events:none;z-index:100;}
 .seamless-line{position:absolute;white-space:nowrap;display:block;}
 #revealed.seamless-arrival .intro h1,#revealed.seamless-arrival .intro h2{animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important;}
-@media(prefers-reduced-motion:reduce){#cover.opening .envelope-letter{animation:none!important}}
+
 
 /* player-position-adjustment */
 body #fusion-mini,body.fusion-mini-open #fusion-mini{left:50%;right:auto;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100vw - 12px));max-width:calc(100vw - 12px)}
@@ -46,7 +46,7 @@ body #background-music-controls{right:max(6px,calc((100vw - 440px)/2));bottom:ca
 body.fusion-mini-open #background-music-controls{bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--song-bar-height,110px))}
 body.fusion-mini-open{padding-bottom:calc(var(--song-bar-height,110px) + var(--background-bar-height,42px) + 32px + env(safe-area-inset-bottom,0px))!important}
 #fusion-mini .fusion-transport [data-action="close"]{border:1px solid #b8899480;border-radius:50%;color:var(--wine);background:#fffaf180;order:5;flex-shrink:0;width:34px;height:34px;min-width:34px;min-height:34px;padding:0!important}@media(max-width:480px){#fusion-mini .fusion-transport [data-action="close"]{width:32px;height:32px;min-width:32px;min-height:32px}}
-@media(prefers-reduced-motion:reduce){body #background-music-controls{transition:none}}
+
 
 /* La fecha acompaña la cuenta atrás y el sello conserva su proporción. */
 #cover .envelope {
@@ -330,7 +330,3 @@ body.fusion-mini-open #quick-nav-tools{bottom:calc(14px + env(safe-area-inset-bo
 #riddle-slots .is-filled { position: relative; color: #36272a; animation: lock-letter .5s ease-out; }
 #riddle-slots .is-filled::after { content: ""; position: absolute; bottom: 4px; width: 12px; height: 2px; background: #b28947; }
 @keyframes lock-letter { from { color: #9c3d5a; } to { color: #36272a; } }
-@media (prefers-reduced-motion: reduce) {
-  .clue-deck .riddle-clue { transition: none; }
-  #riddle-slots .is-filled { animation: none; }
-}

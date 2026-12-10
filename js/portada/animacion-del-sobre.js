@@ -3,7 +3,6 @@ function animarSobre(cover, panel) {
   const paper = envelope.querySelector('.envelope-letter');
   const headings = [...panel.querySelectorAll('.intro h1, .intro h2')];
   const paperHeadings = [...paper.querySelectorAll('.envelope-name, small')];
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const effects = [];
   const labels = [];
   const animations = [];

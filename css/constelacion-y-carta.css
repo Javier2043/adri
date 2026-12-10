@@ -584,16 +584,8 @@ body{background:#f4e9dc;color:var(--ink)}
   animation: join-stars .75s ease-out both;
 }
 @keyframes join-stars { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .cg-gold-thread { animation: none; } }
-@media (prefers-reduced-motion: reduce) {
-  #constellation,
-  #constellation *,
-  #constellation *::before,
-  #constellation *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
+
+
 /* 4. Celebración en #cg-party mientras suena la canción final */
 #cg-party .party-player {
   position: relative;
@@ -631,16 +623,7 @@ body{background:#f4e9dc;color:var(--ink)}
 @keyframes cg-disc-spin {
   to { transform: rotate(360deg); }
 }
-@media (prefers-reduced-motion: reduce) {
-  #cg-depth-stars .cg-depth-star,
-  #cg-party .party-disc img {
-    animation: none !important;
-  }
-  #cg-party .party-halo,
-  #cg-party .party-disc {
-    transition: none;
-  }
-}
+
 #cg-party.party-playing .party-player {
   border-color: #f0ca8a99;
   box-shadow: 0 12px 32px #08071877, 0 0 24px #e6be7826;

@@ -24,9 +24,3 @@ p.guide {
         transform: translateY(-20px);
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    #cover:not(.opening) .envelope {
-        animation: none;
-    }
-}

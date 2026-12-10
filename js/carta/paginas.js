@@ -6,7 +6,6 @@
   const pages = [...viewport.querySelectorAll('.letter-page')];
   if (!pages.length) return;
   const images = pages.map(page => page.querySelector('img'));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 760px)');
   const zoomButton = document.getElementById('letter-zoom');
   const modeButton = document.getElementById('letter-mode');
@@ -276,12 +275,10 @@
     const visible = entries.find(entry => entry.isIntersecting && dialog.open);
     if (!visible) return;
     signatureObserver.disconnect();
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      visible.target.querySelector('path').animate(
-        [{strokeDashoffset: 1}, {strokeDashoffset: 0}],
-        {duration: 2100, easing: 'ease-in-out'}
-      );
-    }
+    visible.target.querySelector('path').animate(
+      [{strokeDashoffset: 1}, {strokeDashoffset: 0}],
+      {duration: 2100, easing: 'ease-in-out'}
+    );
   }, {root: viewport, threshold: .6});
   viewport.querySelectorAll('.letter-heart').forEach(heart => signatureObserver.observe(heart));
 
@@ -524,10 +521,6 @@
     const end = commit ? 1 : 0;
     const destination = commit ? current.destination : index;
     if (commit) playSound();
-    if (reduced.matches) {
-      settle(destination);
-      return;
-    }
     const from = current.progress;
     const duration = Math.max(150, Math.abs(end - from) * (current.cover ? 690 : 565));
     let start;
@@ -548,7 +541,7 @@
 
   function turn(destination) {
     if (!canTurn(destination)) return;
-    if (zoomed || reading || reduced.matches || !begin(destination)) {
+    if (zoomed || reading || !begin(destination)) {
       playSound();
       settle(destination);
       return;
@@ -597,7 +590,7 @@
       }
       gesture.direction = direction;
       stage.setPointerCapture(event.pointerId);
-      if (!reduced.matches) begin(neighbor(direction));
+      begin(neighbor(direction));
     }
     if (!turning) return;
     turning.progress = Math.max(0, Math.min(.95, -gesture.direction * dx / turning.width));
@@ -637,9 +630,6 @@
   dialog.addEventListener('close', () => {
     if (zoomed) setZoom(false);
     settle(index);
-  });
-  reduced.addEventListener?.('change', () => {
-    if (turning && reduced.matches) settle(index);
   });
   const syncLayout = () => settle(index);
   if (desktop.addEventListener) desktop.addEventListener('change', syncLayout);

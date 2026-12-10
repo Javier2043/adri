@@ -50,17 +50,12 @@ function setBackgroundEnabled(value){
 toggle.addEventListener('click',()=>{
   setBackgroundEnabled(!enabled||bgPausedByPage||(blocked&&!occupied()));
 });
-select.addEventListener('change',()=>{bgPausedByPage=false;document.dispatchEvent(new Event('adri-bg-pd-close'));choose(Number(select.value));});
+select.addEventListener('change',()=>{bgPausedByPage=false;choose(Number(select.value));});
 document.querySelectorAll('.postscript-funds [data-background]').forEach(button => {
-  button.addEventListener('click', () => {
-    close(false);
-    bgPausedByPage = false;
-    enabled = true;
-    choose(Number(button.dataset.background));document.dispatchEvent(new CustomEvent('adri-bg-pd-open',{detail:{index:Number(button.dataset.background)}}));
-  });
+  button.addEventListener('click', () => open(button));
 });
 window.adriBgControl={getAudio:()=>bg,isPlaying:()=>enabled&&!occupied()&&!bg.paused&&!bg.ended&&!bg.error,isBlocked:()=>blocked,setEnabled:setBackgroundEnabled,choose(i){close(false);bgPausedByPage=false;enabled=true;choose(i);}};
-function nextBackground(){if(!closing&&!bgPausedByPage&&!switching&&bgIndex===Number(select.value)){document.dispatchEvent(new Event('adri-bg-pd-close'));choose(nextIndex());}}
+function nextBackground(){if(!closing&&!bgPausedByPage&&!switching&&bgIndex===Number(select.value)){choose(nextIndex());}}
 function bindBackground(deck){musicPlayers.add(deck);for(const ev of ['play','playing','pause','waiting','ended','timeupdate','loadedmetadata','durationchange','seeking','seeked','error'])deck.addEventListener(ev,()=>{if(deck===bg)document.dispatchEvent(new Event('adri-bg-update'));});deck.addEventListener('loadedmetadata',()=>{if(deck!==bg)return;const start=bgStarts[bgIndex];if(Number.isFinite(deck.duration)&&deck.duration>start&&Math.abs(deck.currentTime-start)>.5)deck.currentTime=start;});deck.addEventListener('timeupdate',()=>{if(deck!==bg||deck.paused||!enabled||occupied()||switching)return;const end=Math.min(bgEnds[bgIndex],Number.isFinite(deck.duration)?deck.duration:Infinity);if(end-deck.currentTime<=FADE_MS/1000)nextBackground();});deck.addEventListener('ended',()=>{if(deck===bg&&enabled&&!occupied())nextBackground();});deck.addEventListener('error',()=>{if(deck===bg)refresh();});}
 bindBackground(bg);prepare(nextIndex());
 // Retry in the browser's gesture handler when autoplay needs user interaction.
@@ -71,8 +66,12 @@ function retryBackground(event){
 for(const type of ['pointerup','touchend','click','keydown']){
   document.addEventListener(type,retryBackground,{capture:true,passive:true});
 }
-let outgoing=null;function flushOutgoing(){if(outgoing){retire(outgoing);outgoing=null;}}function close(resume=true,hold=false){flushOutgoing();if(!active){if(resume)resumeBg();return;}const old=active;active=null;old.panel.replaceChildren();old.panel.hidden=true;old.button.setAttribute('aria-expanded','false');old.button.textContent=old.label;if(hold)outgoing=old.audio;else retire(old.audio);if(resume)resumeBg();}
-function open(button){if(closing)return;if(active?.button===button){close();return;}close(false,true);const panel=document.getElementById(button.getAttribute('aria-controls'));const audio=document.createElement('audio');musicPlayers.add(audio);if(button.hasAttribute('data-end') && button.dataset.full!=='true')audio.dataset.musicFragment='true';audio.controls=false;audio.preload='auto';setLevel(audio,0);audio.muted=false;audio.setAttribute('aria-label','Reproductor de audio');const start=Number(button.dataset.start)||0;const file=button.dataset.audio||songs[button.dataset.video];audio.src=file+(start?'#t='+start:'');panel.classList.add('audio-only');const state={button,panel,audio,label:button.textContent,wantsPlay:true,ending:false};active=state;panel.hidden=false;panel.append(audio);button.setAttribute('aria-expanded','true');button.textContent='Cerrar reproductor';const notice=document.createElement('p');notice.className='audio-notice';notice.hidden=true;notice.textContent='No se ha podido cargar el audio. Puedes utilizar el enlace de YouTube.';panel.append(notice);
+let outgoing=null;function flushOutgoing(){if(outgoing){retire(outgoing);outgoing=null;}}function close(resume=true,hold=false){flushOutgoing();if(!active){if(resume)resumeBg();return;}const old=active;active=null;old.panel.replaceChildren();old.panel.hidden=true;if(old.button.hasAttribute('data-background'))old.button.setAttribute('aria-pressed','false');else{old.button.setAttribute('aria-expanded','false');old.button.textContent=old.label;}if(hold)outgoing=old.audio;else retire(old.audio);if(resume)resumeBg();}
+function open(button){if(closing)return;if(active?.button===button){close();return;}close(false,true);const panel=document.getElementById(button.getAttribute('aria-controls'));const audio=document.createElement('audio');musicPlayers.add(audio);if(button.hasAttribute('data-end') && button.dataset.full!=='true')audio.dataset.musicFragment='true';audio.controls=false;audio.preload='auto';setLevel(audio,0);audio.muted=false;audio.setAttribute('aria-label','Reproductor de audio');const pdIndex = button.dataset.background;
+const start = pdIndex === undefined ? Number(button.dataset.start)||0 : bgStarts[pdIndex];
+const file = pdIndex === undefined ? button.dataset.audio||songs[button.dataset.video] : files[pdIndex];
+if (pdIndex !== undefined) audio.dataset.postscript = pdIndex;
+audio.src=file+(start?'#t='+start:'');if(pdIndex===undefined)panel.classList.add('audio-only');const state={button,panel,audio,label:button.textContent,wantsPlay:true,ending:false};active=state;panel.hidden=false;panel.append(audio);if(pdIndex!==undefined)button.setAttribute('aria-pressed','true');else{button.setAttribute('aria-expanded','true');button.textContent='Cerrar reproductor';}const notice=document.createElement('p');notice.className='audio-notice';notice.hidden=true;notice.textContent=pdIndex===undefined?'No se ha podido cargar el audio. Puedes utilizar el enlace de YouTube.':'No se ha podido cargar la canción.';panel.append(notice);
 const finish=button.dataset.end===undefined?Infinity:Number(button.dataset.end);
 let limit=finish,clipFinished=false;
 audio.adriPlaying=()=>active===state&&state.wantsPlay&&!audio.ended;
@@ -80,7 +79,7 @@ audio.adriSeek=position=>{if(active!==state)return;limit=Infinity;clipFinished=f
 audio.adriPlay=()=>{if(closing||active!==state)return Promise.resolve();cancelFade(audio);if(clipFinished||audio.currentTime>=limit){limit=Infinity;clipFinished=false;}if(audio.ended){limit=Infinity;audio.currentTime=0;}state.wantsPlay=true;state.ending=false;audio.muted=false;if(!audio.paused){pauseBg();flushOutgoing();fade(audio,1);return Promise.resolve();}return audio.play().catch(err=>{if(active===state){state.wantsPlay=false;resumeBg();}throw err;});};
 function stop(){if(active!==state||(!audio.paused&&!audio.ended&&!audio.error))return;flushOutgoing();cancelFade(audio);setLevel(audio,0);state.wantsPlay=false;if(!closing)resumeBg();}
 audio.adriPause=()=>{if(active!==state)return;state.wantsPlay=false;resumeBg();fade(audio,0).then(ok=>{if(ok&&!state.wantsPlay)audio.pause();});};
-audio.addEventListener('play',()=>{if(active!==state||audio.paused||closing)return;state.wantsPlay=true;state.ending=false;if(clipFinished||audio.currentTime>=limit){limit=Infinity;clipFinished=false;}});audio.addEventListener('playing',()=>{if(active!==state||audio.paused||closing||!state.wantsPlay)return;bgPausedByPage=false;flushOutgoing();pauseBg();if(!state.ending)fade(audio,1);});audio.addEventListener('timeupdate',()=>{
+audio.addEventListener('play',()=>{if(active!==state||audio.paused||closing)return;state.wantsPlay=true;state.ending=false;if(clipFinished||audio.currentTime>=limit){limit=Infinity;clipFinished=false;}});audio.addEventListener('playing',()=>{if(active!==state||audio.paused||closing||!state.wantsPlay)return;if(pdIndex===undefined)bgPausedByPage=false;flushOutgoing();pauseBg();if(!state.ending)fade(audio,1);});audio.addEventListener('timeupdate',()=>{
  if(active!==state||audio.paused||audio.seeking||!state.wantsPlay)return;
  const effectiveEnd=Math.min(limit,Number.isFinite(audio.duration)?audio.duration:Infinity);
  if(!Number.isFinite(effectiveEnd))return;

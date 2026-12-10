@@ -17,11 +17,10 @@
   }
   document.body.prepend(sky);
 
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let changeTimer;
   function scheduleChange() {
     clearTimeout(changeTimer);
-    if (reduced.matches || document.hidden) return;
+    if (document.hidden) return;
     changeTimer = setTimeout(() => {
       const count = stars.filter(path => path.classList.contains('visible')).length;
       const add = count === 2 || (count < 5 && Math.random() < .5);
@@ -31,7 +30,6 @@
     }, 3500 + Math.random() * 3500);
   }
   scheduleChange();
-  reduced.addEventListener('change', scheduleChange);
   document.addEventListener('visibilitychange', scheduleChange);
 
   const playing = new Set();
@@ -129,7 +127,7 @@
   function sync() {
     cancelAnimationFrame(frame);
     reset();
-    if (playing.size && !document.hidden && !reduced.matches) frame = requestAnimationFrame(sample);
+    if (playing.size && !document.hidden) frame = requestAnimationFrame(sample);
   }
 
   window.adriEstrellas = {conectar(audio, gain) {
@@ -148,6 +146,5 @@
     audio.addEventListener('seeking', reset);
     if (!audio.paused && audio.readyState >= 3) start();
   }};
-  reduced.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
 })();

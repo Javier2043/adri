@@ -1,6 +1,5 @@
 (()=>{
 const panel=document.getElementById('revealed'),cover=document.getElementById('cover');
-const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');const reduced=()=>motionPreference.matches;
 const tracks=[...panel.querySelectorAll('.track')];
 // Associate existing paragraphs with the existing timestamp buttons, without editing any text.
 const maps=new Map();
@@ -63,9 +62,9 @@ document.addEventListener('adri-wax-open', () => sound('wax'));
 document.addEventListener('adri-envelope-paper', () => sound('envelope'));
 document.addEventListener('adri-page-turn', () => sound('paper'));
 // Reveal on first entry, without leaving any content hidden if animations are unavailable.
-if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);if(!reduced()&&entry.target.animate)entry.target.animate([{opacity:.72,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,easing:'ease-out'});}},{threshold:.08});for(const el of panel.querySelectorAll('.track,.back-wrap'))observer.observe(el);}
+if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);if(entry.target.animate)entry.target.animate([{opacity:.72,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,easing:'ease-out'});}},{threshold:.08});for(const el of panel.querySelectorAll('.track,.back-wrap'))observer.observe(el);}
 // Special welcome only during the birthday in mainland Spain, once per page visit.
 const greeting=document.getElementById('birthday-greeting');let celebrated=false;
-function celebrate(){const now=Date.now();if(celebrated||now<birthdayStart||now>=birthdayEnd||greeting.hidden||cover.hidden)return;celebrated=true;greeting.classList.add('birthday-arrival');if(!reduced())for(let i=0;i<10;i++){const star=document.createElement('span');star.className='birthday-glint';star.textContent='✦';star.setAttribute('aria-hidden','true');star.style.left=(5+i*10)+'%';star.style.top=(35+(i%3)*20)+'%';star.style.animationDelay=(i%5)*.12+'s';greeting.append(star);setTimeout(()=>star.remove(),3600);}}
+function celebrate(){const now=Date.now();if(celebrated||now<birthdayStart||now>=birthdayEnd||greeting.hidden||cover.hidden)return;celebrated=true;greeting.classList.add('birthday-arrival');for(let i=0;i<10;i++){const star=document.createElement('span');star.className='birthday-glint';star.textContent='✦';star.setAttribute('aria-hidden','true');star.style.left=(5+i*10)+'%';star.style.top=(35+(i%3)*20)+'%';star.style.animationDelay=(i%5)*.12+'s';greeting.append(star);setTimeout(()=>star.remove(),3600);}}
 new MutationObserver(celebrate).observe(greeting,{attributes:true,attributeFilter:['hidden']});new MutationObserver(celebrate).observe(cover,{attributes:true,attributeFilter:['hidden']});celebrate();
 })();

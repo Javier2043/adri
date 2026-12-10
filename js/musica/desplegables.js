@@ -1,5 +1,4 @@
 (() => {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const folding = new Set();
 
   function mark(details, active) {
@@ -32,7 +31,7 @@
     }
 
     summary.addEventListener('click', event => {
-      if (reduced.matches || !content.animate) {
+      if (!content.animate) {
         if (motion) settle(targetOpen);
         return;
       }

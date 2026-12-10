@@ -110,7 +110,7 @@ passageButton.addEventListener('click', () => {
   passageMarker.focus({ preventScroll: true });
   passageMarker.scrollIntoView({
     block: 'center',
-    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    behavior: 'smooth'
   });
 });
 

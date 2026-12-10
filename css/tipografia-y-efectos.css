@@ -56,11 +56,7 @@ h1,h2,h3,#cover .cover-name,#cover .envelope:after,.number,.birthday-greeting st
   background: linear-gradient(90deg, #822e46, #b58b51 65%, #e4c792);
   transition: transform 0.08s linear;
 }
-@media (prefers-reduced-motion: reduce) {
-  #reading-progress-bar {
-    transition: none;
-  }
-}
+
 
 /* birthday-extras-style */
 .phrase-final{transition:background-color .35s,box-shadow .35s,color .35s}
@@ -72,7 +68,7 @@ h1,h2,h3,#cover .cover-name,#cover .envelope:after,.number,.birthday-greeting st
 @keyframes birthday-arrival{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
 .birthday-glint{position:absolute;pointer-events:none;color:#b58b51;font-size:16px;animation:birthday-glint 2.8s ease-out both;opacity:0}
 @keyframes birthday-glint{15%{opacity:.8}100%{opacity:0;transform:translateY(-28px) rotate(35deg)}}
-@media(prefers-reduced-motion:reduce){.music-eq i,.birthday-arrival,.birthday-glint{animation:none!important}.phrase-final{transition:none}.birthday-glint{display:none}}
+
 
 /* cinematic-upgrade */
 .vinyl-deck{position:relative;flex:none;width:max-content;isolation:isolate}
@@ -105,7 +101,7 @@ h1,h2,h3,#cover .cover-name,#cover .envelope:after,.number,.birthday-greeting st
 #revealed h1.ink-writing,#cover .cover-name.ink-writing{animation:ink-reveal 1.65s cubic-bezier(.2,.6,.35,1) both}
 @keyframes ink-reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -8% 0 -8%)}}
 @media(max-width:480px){#cover .envelope .wax-piece{top:26px}}
-@media(prefers-reduced-motion:reduce){.tonearm .arm-moving{transition:none}#revealed h1.ink-writing,#cover .cover-name.ink-writing{animation:none}#cover.opening .wax-piece{animation:none!important;opacity:0}#cover.opening .envelope::before{animation:flapOpen .35s ease both}#cover.opening .envelope-letter{animation:letterGentle .35s .35s ease both}#cover.opening{animation:coverAway .2s .75s ease both}#cover.opening .envelope{animation:none}}
+
 
 /* artisan-upgrades */
 :root{--artisan-grain:url("../assets/imagenes/texturas/papel.png")}
@@ -124,7 +120,7 @@ h1,h2,h3,#cover .cover-name,#cover .envelope:after,.number,.birthday-greeting st
 .signature.artisan-signature{animation:artisan-sign 2.3s .8s steps(65,end) both}
 @keyframes artisan-finale{from{opacity:0;transform:translateY(12px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @keyframes artisan-sign{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -5% 0 -5%)}}
-@media(prefers-reduced-motion:reduce){.artisan-stars,.artisan-glow{display:none!important}#cover:not(.opening) .envelope,.vinyl-deck{transform:none;transition:none}.end.artisan-finale h2,.end.artisan-finale>p,.signature.artisan-signature{animation:none!important}}
+
 
 /* performance-optimization */
 html{scroll-behavior:auto}body{background-attachment:scroll}body:before{display:none}
@@ -141,4 +137,3 @@ html{scroll-behavior:auto}body{background-attachment:scroll}body:before{display:
 #revealed .end h2.writing:not(.unused){animation:none}.end.artisan-finale h2{animation:artisan-finale .65s ease-out both!important}
 .perf-scrolling #fusion-dust i,.perf-scrolling .artisan-star,.perf-scrolling .sparkles i{animation-play-state:paused!important}.perf-scrolling .artisan-glow{opacity:0!important}
 @media(pointer:coarse){#fusion-dust i:nth-child(n+5){display:none}.artisan-glow{display:none}.vinyl-deck{transition:transform .18s ease-out}}
-@media(prefers-reduced-motion:reduce){#revealed h1.ink-writing,#cover .cover-name.ink-writing,.signature.artisan-signature,.end.artisan-finale h2,.end.artisan-finale>p{animation:none!important}}
