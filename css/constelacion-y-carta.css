@@ -585,6 +585,15 @@ body{background:#f4e9dc;color:var(--ink)}
 }
 @keyframes join-stars { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .cg-gold-thread { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #constellation,
+  #constellation *,
+  #constellation *::before,
+  #constellation *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 /* 4. Celebración en #cg-party mientras suena la canción final */
 #cg-party .party-player {
   position: relative;

@@ -8,6 +8,12 @@ const hideGreeting=now<birthdayStart||now>=birthdayEnd;if(greeting.hidden!==hide
 tick();setInterval(tick,1000);
 const pdf=q('#pdf-dialog');pdf.querySelector('.dialog-close').addEventListener('click',()=>pdf.close());pdf.addEventListener('click',e=>{if(e.target===pdf)pdf.close();});
 pdf.close?.();q('#read-letter').addEventListener('click',()=>{pdf.showModal();q('#letter-pages').scrollTop=0;});q('#pdf-download').addEventListener('click',()=>q('#download-letter').click());
+q('#read-letter').addEventListener('click', () => {
+  const preload = document.createElement('link');
+  preload.rel = 'prefetch';
+  preload.href = q('#download-letter').href;
+  document.head.append(preload);
+}, {once:true});
 const secretAnswer = q('#secret-answer');
 const secretSlots = [...document.querySelectorAll('#riddle-slots span')];
 const secretFeedback = q('#secret-feedback');
